@@ -1,0 +1,4253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>GeoAsk · MVP Prototype v2 (Hi-Fi)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root {
+  --saffron: #E8780C;
+  --saffron-dark: #C77B14;
+  --saffron-light: #FFB45A;
+  --saffron-glow: rgba(255,180,90,.4);
+  --midnight: #0B0F2A;
+  --midnight-2: #161B3C;
+  --cosmos: #2E1A5C;
+  --cosmos-light: #5B3FA5;
+  --parchment: #FFF6E8;
+  --parchment-2: #FBEFD8;
+  --ink: #1F2937;
+  --ink-soft: #374151;
+  --slate: #4B5563;
+  --slate-2: #6B7280;
+  --hair: #E5E7EB;
+  --hair-2: #F3F4F6;
+  --success: #166534;
+  --amber: #B45309;
+  --pink: #FCE7F3;
+  --pink-deep: #9D174D;
+  /* Compatibility / emotion-led surfaces — V1.1 lavender accent */
+  --lavender-50: #F5F3FF;
+  --lavender-100: #EDE9FE;
+  --lavender-200: #DDD6FE;
+  --lavender-300: #C4B5FD;
+  --lavender-400: #A78BFA;
+  --lavender-500: #8B5CF6;
+  --lavender-600: #7C3AED;
+  --lavender-700: #6D28D9;
+  --lavender-800: #5B21B6;
+  --lavender-900: #4C1D95;
+  --shadow-lg: 0 30px 80px rgba(11,15,42,.28), 0 6px 20px rgba(11,15,42,.12);
+  --shadow-md: 0 10px 30px rgba(11,15,42,.12);
+  --shadow-sm: 0 2px 10px rgba(11,15,42,.06);
+  --shadow-glow: 0 0 40px rgba(232,120,12,.5);
+}
+
+* { box-sizing: border-box; }
+html, body {
+  margin: 0; padding: 0;
+  font-family: 'Inter', -apple-system, system-ui, sans-serif;
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+body {
+  background:
+    radial-gradient(1200px 800px at 20% 0%, rgba(232,120,12,.08), transparent 50%),
+    radial-gradient(1200px 800px at 80% 100%, rgba(46,26,92,.12), transparent 50%),
+    linear-gradient(180deg, #F4E9D4 0%, #E5D5B0 100%);
+  min-height: 100vh;
+  padding: 28px;
+}
+.serif { font-family: 'Instrument Serif', Georgia, serif; font-style: italic; }
+
+/* ============ HEADER ============ */
+.proto-header {
+  max-width: 1480px; margin: 0 auto 24px;
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 12px;
+}
+.proto-title { display: flex; align-items: center; gap: 14px; }
+.brand-mark {
+  width: 44px; height: 44px;
+  background: linear-gradient(135deg, var(--saffron) 0%, var(--saffron-dark) 100%);
+  border-radius: 12px;
+  display: grid; place-items: center;
+  box-shadow: var(--shadow-md), 0 0 0 4px rgba(232,120,12,.12);
+  position: relative;
+  overflow: hidden;
+}
+.brand-mark::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: radial-gradient(circle at 30% 30%, rgba(255,255,255,.4), transparent 60%);
+}
+.brand-mark svg { position: relative; z-index: 2; }
+.proto-title h1 { font-size: 22px; margin: 0; letter-spacing: -.015em; font-weight: 700; }
+.proto-title .sub { color: var(--slate-2); font-size: 13px; margin-top: 2px; }
+.proto-meta {
+  font-size: 12px; color: var(--slate-2);
+  background: rgba(255,255,255,.7); backdrop-filter: blur(10px);
+  padding: 10px 14px; border-radius: 10px;
+  border: 1px solid rgba(11,15,42,.06);
+}
+
+/* ============ APP SHELL ============ */
+.app-shell {
+  display: grid;
+  grid-template-columns: 280px 1fr 320px;
+  gap: 28px;
+  max-width: 1480px;
+  margin: 0 auto;
+}
+@media (max-width: 1200px) {
+  .app-shell { grid-template-columns: 240px 1fr; }
+  .pm-notes { display: none; }
+}
+@media (max-width: 900px) {
+  .app-shell { grid-template-columns: 1fr; }
+  .screen-nav { display: none; }
+}
+
+/* ============ LEFT NAV ============ */
+.screen-nav {
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(20px);
+  border-radius: 18px;
+  padding: 18px;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 20px;
+  height: fit-content;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  border: 1px solid rgba(255,255,255,.6);
+}
+.nav-section { margin-bottom: 20px; }
+.nav-section h3 {
+  font-size: 10px; color: var(--saffron); text-transform: uppercase;
+  letter-spacing: .12em; font-weight: 800; margin: 0 0 10px 8px;
+}
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 9px 10px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all .15s cubic-bezier(.34,1.56,.64,1);
+  font-size: 13px;
+  color: var(--ink); font-weight: 500;
+}
+.nav-item:hover { background: var(--parchment-2); transform: translateX(2px); }
+.nav-item.active {
+  background: var(--midnight); color: #fff;
+  box-shadow: 0 4px 12px rgba(11,15,42,.18);
+}
+.nav-item.active .nav-num { background: rgba(255,255,255,.18); color: #fff; }
+.nav-num {
+  width: 24px; height: 24px;
+  display: grid; place-items: center;
+  background: var(--hair-2); color: var(--slate);
+  border-radius: 7px;
+  font-size: 11px; font-weight: 700;
+  flex-shrink: 0;
+}
+
+/* ============ PHONE STAGE ============ */
+.phone-stage {
+  display: flex; flex-direction: column; align-items: center; gap: 20px;
+}
+.phone-frame {
+  width: 390px; height: 844px;
+  background: var(--midnight);
+  border-radius: 54px;
+  padding: 12px;
+  box-shadow:
+    var(--shadow-lg),
+    inset 0 0 0 1px rgba(255,255,255,.08),
+    inset 0 0 30px rgba(0,0,0,.4);
+  position: relative;
+}
+.phone-frame::before {
+  content: '';
+  position: absolute;
+  top: 50%; left: -2px;
+  width: 4px; height: 80px;
+  background: var(--midnight-2);
+  border-radius: 0 2px 2px 0;
+  transform: translateY(-50%);
+}
+.phone-frame::after {
+  content: '';
+  position: absolute;
+  top: 30%; right: -2px;
+  width: 4px; height: 120px;
+  background: var(--midnight-2);
+  border-radius: 2px 0 0 2px;
+}
+.phone-screen {
+  width: 100%; height: 100%;
+  background: var(--parchment);
+  border-radius: 44px;
+  overflow: hidden;
+  position: relative;
+}
+.notch {
+  position: absolute;
+  top: 12px; left: 50%; transform: translateX(-50%);
+  width: 120px; height: 34px;
+  background: var(--midnight);
+  border-radius: 20px;
+  z-index: 100;
+}
+.status-bar {
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 50px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 32px 0;
+  font-size: 14px; font-weight: 600;
+  color: var(--ink);
+  z-index: 50;
+}
+.phone-screen.dark .status-bar { color: #fff; }
+.status-icons { display: flex; gap: 6px; align-items: center; font-size: 12px; }
+
+/* ============ CONTROLS + NOTES ============ */
+.screen-controls {
+  display: flex; gap: 8px; align-items: center;
+  background: rgba(255,255,255,.85); backdrop-filter: blur(20px);
+  padding: 10px 14px; border-radius: 14px;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(255,255,255,.6);
+}
+.ctrl-btn {
+  background: var(--hair-2);
+  border: none; cursor: pointer;
+  padding: 10px 16px; border-radius: 10px;
+  font-size: 13px; font-weight: 600;
+  color: var(--ink);
+  transition: all .15s;
+  font-family: inherit;
+}
+.ctrl-btn:hover { background: var(--midnight); color: #fff; transform: translateY(-1px); }
+.ctrl-btn.primary { background: var(--saffron); color: #fff; }
+.ctrl-btn.primary:hover { background: var(--saffron-dark); }
+.ctrl-counter { font-size: 12px; color: var(--slate-2); padding: 0 8px; font-variant-numeric: tabular-nums; }
+
+.pm-notes {
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(20px);
+  border-radius: 18px;
+  padding: 22px;
+  box-shadow: var(--shadow-sm);
+  position: sticky;
+  top: 20px;
+  height: fit-content;
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  border: 1px solid rgba(255,255,255,.6);
+}
+.pm-notes h3 {
+  font-size: 10px; color: var(--saffron); text-transform: uppercase;
+  letter-spacing: .12em; margin: 0 0 8px; font-weight: 800;
+}
+.pm-notes h2 {
+  font-size: 19px; margin: 0 0 16px; color: var(--midnight);
+  font-weight: 700; letter-spacing: -.01em;
+}
+.pm-section { margin-bottom: 18px; }
+.pm-section h4 {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--slate-2); margin: 0 0 6px; font-weight: 800;
+}
+.pm-section p, .pm-section li {
+  font-size: 13px; color: var(--ink); margin: 0 0 6px; line-height: 1.55;
+}
+.pm-section ul { padding-left: 16px; margin: 0; }
+.pm-metric {
+  background: var(--parchment);
+  padding: 9px 12px;
+  border-left: 3px solid var(--saffron);
+  border-radius: 6px;
+  font-size: 12px;
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============ SCREEN BASE ============ */
+.screen { display: none; height: 100%; width: 100%; position: relative; padding-top: 50px; overflow-y: auto; overflow-x: hidden; }
+.screen.active { display: block; }
+.screen-content { padding: 18px 24px 100px; }
+.screen::-webkit-scrollbar { display: none; }
+.screen { scrollbar-width: none; }
+
+/* ============ TAB BAR ============ */
+.tab-bar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  height: 84px;
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(24px);
+  border-top: 1px solid rgba(11,15,42,.06);
+  display: flex; justify-content: space-around; align-items: flex-start;
+  padding-top: 12px;
+  z-index: 40;
+}
+.tab {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  font-size: 10px; color: var(--slate-2);
+  cursor: pointer;
+  padding: 4px 12px;
+  font-weight: 600;
+  transition: transform .15s;
+}
+.tab:active { transform: scale(.92); }
+.tab.active { color: var(--saffron); }
+.tab-icon { width: 24px; height: 24px; display: grid; place-items: center; }
+
+/* ============ COMMON UI ============ */
+.btn-primary {
+  background: linear-gradient(135deg, var(--saffron) 0%, var(--saffron-dark) 100%);
+  color: #fff;
+  border: none;
+  padding: 16px 24px;
+  border-radius: 16px;
+  font-size: 16px; font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  box-shadow: 0 8px 24px rgba(232,120,12,.35);
+  transition: transform .12s cubic-bezier(.34,1.56,.64,1), box-shadow .2s;
+  font-family: inherit;
+  letter-spacing: -.01em;
+  position: relative;
+  overflow: hidden;
+}
+.btn-primary:hover { transform: translateY(-1px); box-shadow: 0 12px 32px rgba(232,120,12,.45); }
+.btn-primary:active { transform: scale(.97); }
+.btn-primary.lg { padding: 18px; font-size: 17px; }
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  top: 0; left: -100%;
+  width: 100%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,.3), transparent);
+  transition: left .6s;
+}
+.btn-primary:hover::after { left: 100%; }
+
+.btn-secondary {
+  background: rgba(255,255,255,.6);
+  backdrop-filter: blur(10px);
+  color: var(--ink);
+  border: 1.5px solid rgba(11,15,42,.08);
+  padding: 14px 24px;
+  border-radius: 14px;
+  font-size: 15px; font-weight: 600;
+  cursor: pointer;
+  width: 100%;
+  font-family: inherit;
+  transition: all .15s;
+}
+.btn-secondary:hover { background: #fff; }
+
+.btn-ghost {
+  background: transparent; border: none;
+  color: var(--saffron); font-weight: 600; font-size: 14px;
+  cursor: pointer; font-family: inherit;
+  padding: 8px;
+}
+
+.input {
+  width: 100%; padding: 15px 18px;
+  border: 1.5px solid var(--hair);
+  border-radius: 14px;
+  font-size: 16px;
+  background: #fff;
+  font-family: inherit;
+  color: var(--ink);
+  transition: all .15s;
+}
+.input:focus {
+  outline: none; border-color: var(--saffron);
+  box-shadow: 0 0 0 4px rgba(232,120,12,.12);
+}
+
+.chip {
+  display: inline-block;
+  padding: 9px 14px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1.5px solid var(--hair);
+  font-size: 13px; font-weight: 600;
+  color: var(--ink);
+  cursor: pointer;
+  margin: 4px;
+  transition: all .15s cubic-bezier(.34,1.56,.64,1);
+  font-family: inherit;
+}
+.chip:hover { transform: translateY(-1px); }
+.chip.active { background: var(--midnight); color: #fff; border-color: var(--midnight); }
+
+.brand-wordmark {
+  font-weight: 800;
+  font-size: 26px;
+  letter-spacing: -.02em;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.brand-wordmark .geo { color: var(--midnight); }
+.brand-wordmark .ask { color: var(--saffron); }
+.brand-wordmark.light .geo { color: #fff; }
+.brand-wordmark .spark {
+  color: var(--saffron-light);
+  font-size: .65em;
+  margin-left: 2px;
+}
+
+/* ============ ANIMATIONS ============ */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes scaleIn { from { opacity: 0; transform: scale(.85); } to { opacity: 1; transform: scale(1); } }
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes spinReverse { to { transform: rotate(-360deg); } }
+@keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .5; } }
+@keyframes pulseGlow { 0%, 100% { box-shadow: 0 0 0 0 rgba(232,120,12,.4); } 70% { box-shadow: 0 0 0 12px rgba(232,120,12,0); } }
+@keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+@keyframes orbit { from { transform: rotate(0) translateX(120px) rotate(0); } to { transform: rotate(360deg) translateX(120px) rotate(-360deg); } }
+@keyframes drawLine { from { stroke-dashoffset: 1000; } to { stroke-dashoffset: 0; } }
+@keyframes typing { 0%, 100% { opacity: 0; } 50% { opacity: 1; } }
+@keyframes confetti-fall { to { transform: translateY(100vh) rotate(720deg); opacity: 0; } }
+@keyframes shimmer { 0% { background-position: -200% 0; } 100% { background-position: 200% 0; } }
+@keyframes blink { 50% { opacity: 0; } }
+@keyframes scaleBounce { 0% { transform: scale(0); } 60% { transform: scale(1.15); } 100% { transform: scale(1); } }
+@keyframes slideUp { from { transform: translateY(40px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+.fade-up { animation: fadeUp .6s ease-out both; }
+.fade-in { animation: fadeIn .8s ease-out both; }
+.scale-in { animation: scaleIn .5s cubic-bezier(.34,1.56,.64,1) both; }
+.stagger > * { animation: fadeUp .5s ease-out both; }
+.stagger > *:nth-child(1) { animation-delay: 0s; }
+.stagger > *:nth-child(2) { animation-delay: .08s; }
+.stagger > *:nth-child(3) { animation-delay: .16s; }
+.stagger > *:nth-child(4) { animation-delay: .24s; }
+.stagger > *:nth-child(5) { animation-delay: .32s; }
+.stagger > *:nth-child(6) { animation-delay: .4s; }
+.stagger > *:nth-child(7) { animation-delay: .48s; }
+.stagger > *:nth-child(8) { animation-delay: .56s; }
+
+/* ============ SPLASH (HERO ANIMATED) ============ */
+.splash {
+  background:
+    radial-gradient(ellipse at 70% 20%, rgba(255,180,90,.18), transparent 50%),
+    radial-gradient(ellipse at 20% 80%, rgba(91,63,165,.25), transparent 50%),
+    linear-gradient(180deg, #0B0F2A 0%, #1A0F3D 50%, #2E1A5C 100%);
+  color: #fff; height: 100%; padding: 0;
+  display: flex; flex-direction: column;
+  position: relative; overflow: hidden;
+}
+
+/* Star canvas */
+.stars-bg { position: absolute; inset: 0; pointer-events: none; }
+.star {
+  position: absolute;
+  background: #fff;
+  border-radius: 50%;
+  animation: pulse 3s ease-in-out infinite;
+}
+
+/* Orbiting planets */
+.orbit-system {
+  position: absolute;
+  top: 60px; right: -120px;
+  width: 300px; height: 300px;
+  pointer-events: none;
+  opacity: .35;
+}
+.orbit-ring {
+  position: absolute;
+  border: 1px solid rgba(255,180,90,.3);
+  border-radius: 50%;
+  top: 50%; left: 50%;
+  transform: translate(-50%, -50%);
+}
+.orbit-ring.r1 { width: 100px; height: 100px; }
+.orbit-ring.r2 { width: 180px; height: 180px; }
+.orbit-ring.r3 { width: 260px; height: 260px; }
+.orbit-planet {
+  position: absolute;
+  top: 50%; left: 50%;
+  width: 8px; height: 8px;
+  background: var(--saffron-light);
+  border-radius: 50%;
+  box-shadow: 0 0 12px var(--saffron-light);
+  margin: -4px 0 0 -4px;
+  animation: orbit linear infinite;
+}
+.orbit-planet.p2 { width: 6px; height: 6px; margin: -3px 0 0 -3px; background: #fff; box-shadow: 0 0 8px #fff; }
+.orbit-planet.p3 { width: 10px; height: 10px; margin: -5px 0 0 -5px; background: var(--cosmos-light); box-shadow: 0 0 16px var(--cosmos-light); }
+
+.splash .top-bar {
+  padding: 28px 32px 0;
+  display: flex; align-items: center; gap: 10px;
+  position: relative; z-index: 5;
+  animation: fadeIn .6s ease-out .2s both;
+}
+.splash .top-bar .mark-mini {
+  width: 32px; height: 32px;
+  background: var(--saffron);
+  border-radius: 9px;
+  display: grid; place-items: center;
+  box-shadow: 0 4px 12px rgba(232,120,12,.4);
+}
+.splash .top-bar .mark-mini svg { width: 18px; height: 18px; }
+.splash .top-bar .wordmark {
+  font-size: 19px; font-weight: 800; letter-spacing: -.02em;
+}
+.splash .top-bar .wordmark .geo-light { color: #fff; }
+.splash .top-bar .wordmark .ask-light { color: var(--saffron-light); }
+
+.splash .content {
+  flex: 1; display: flex; flex-direction: column; justify-content: center;
+  padding: 0 36px; position: relative; z-index: 5;
+}
+.splash .tagline {
+  font-size: 11px; letter-spacing: .25em; text-transform: uppercase;
+  color: var(--saffron-light); font-weight: 700;
+  margin-bottom: 18px;
+  animation: fadeIn .6s ease-out .4s both;
+}
+.splash h1 {
+  font-size: 44px; line-height: 1.04;
+  font-weight: 800;
+  margin: 0 0 18px; letter-spacing: -.035em;
+  color: #fff;
+  animation: fadeUp .8s ease-out .6s both;
+}
+.splash h1 .accent {
+  color: var(--saffron-light);
+  font-family: 'Instrument Serif', serif; font-style: italic;
+  font-weight: 400;
+}
+.splash p {
+  font-size: 15px; line-height: 1.55; color: rgba(255,255,255,.78); margin: 0 0 36px;
+  animation: fadeUp .8s ease-out .9s both;
+}
+.splash .social-proof {
+  display: flex; align-items: center; gap: 10px;
+  font-size: 12px; color: rgba(255,255,255,.6);
+  margin-bottom: 8px;
+  animation: fadeIn .6s ease-out 1.2s both;
+}
+.social-stars { color: var(--saffron-light); letter-spacing: .1em; }
+.user-stack {
+  display: flex; margin-right: 4px;
+}
+.user-pic {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  border: 2px solid var(--midnight);
+  background: linear-gradient(135deg, #FFB45A, #E8780C);
+  margin-left: -8px;
+  display: grid; place-items: center;
+  font-size: 10px; font-weight: 700; color: #fff;
+}
+.user-pic:first-child { margin-left: 0; }
+.user-pic.p2 { background: linear-gradient(135deg, #5B3FA5, #2E1A5C); }
+.user-pic.p3 { background: linear-gradient(135deg, #166534, #14532D); }
+.user-pic.p4 { background: linear-gradient(135deg, #FCE7F3, #9D174D); }
+
+.splash .footer-block {
+  padding: 0 32px 44px; position: relative; z-index: 5;
+  animation: fadeUp .8s ease-out 1.4s both;
+}
+.cta-pulse { animation: pulseGlow 2.4s ease-in-out infinite; }
+.splash .sign-in {
+  text-align: center; margin-top: 18px;
+  font-size: 13px; color: rgba(255,255,255,.5);
+}
+.splash .sign-in a { color: var(--saffron-light); text-decoration: none; font-weight: 600; }
+
+/* ============ ONBOARDING ============ */
+.stepper {
+  display: flex; gap: 6px; padding: 0 0 28px;
+}
+.step-dot { flex: 1; height: 3px; background: var(--hair); border-radius: 2px; transition: all .3s; }
+.step-dot.active { background: linear-gradient(90deg, var(--saffron), var(--saffron-dark)); }
+
+.field-label {
+  font-size: 11px; font-weight: 700; color: var(--slate);
+  margin-bottom: 8px; display: block;
+  text-transform: uppercase; letter-spacing: .08em;
+}
+.field-group { margin-bottom: 18px; }
+.field-hint { font-size: 12px; color: var(--slate-2); margin-top: 8px; line-height: 1.4; }
+
+.onb-title {
+  font-size: 28px; line-height: 1.15; font-weight: 800;
+  margin: 0 0 8px; color: var(--midnight); letter-spacing: -.025em;
+}
+.onb-title em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--saffron);
+}
+.onb-sub {
+  font-size: 15px; color: var(--slate); margin: 0 0 28px; line-height: 1.55;
+}
+
+/* Time wheel */
+.time-wheel {
+  background: #fff; border-radius: 18px; padding: 24px;
+  display: flex; justify-content: center; align-items: center;
+  gap: 8px;
+  box-shadow: inset 0 0 0 1px var(--hair), 0 4px 12px rgba(11,15,42,.04);
+}
+.wheel-col { display: flex; flex-direction: column; align-items: center; }
+.wheel-num {
+  font-size: 32px; font-weight: 800; color: var(--ink);
+  background: var(--parchment); padding: 14px 20px;
+  border-radius: 12px; min-width: 70px; text-align: center;
+  letter-spacing: -.02em;
+  font-variant-numeric: tabular-nums;
+}
+.wheel-sep { font-size: 32px; font-weight: 800; color: var(--saffron); }
+.wheel-arrow {
+  background: transparent; border: none; cursor: pointer;
+  font-size: 14px; color: var(--slate-2); padding: 6px;
+  transition: all .15s;
+}
+.wheel-arrow:hover { color: var(--saffron); transform: scale(1.2); }
+
+.phone-bottom {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 14px 24px 28px;
+  background: linear-gradient(180deg, rgba(255,246,232,0), rgba(255,246,232,1) 40%);
+}
+
+/* ============ GENERATING LOADER ============ */
+.gen-loader {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; height: calc(100% - 50px); padding: 0 36px;
+  background:
+    radial-gradient(ellipse at center, rgba(255,180,90,.15), transparent 60%),
+    linear-gradient(180deg, #0B0F2A 0%, #2E1A5C 100%);
+  color: #fff;
+  position: relative; overflow: hidden;
+}
+.cosmic-loader {
+  position: relative;
+  width: 180px; height: 180px;
+  margin-bottom: 36px;
+}
+.loader-ring {
+  position: absolute;
+  border-radius: 50%;
+}
+.loader-ring.r1 {
+  inset: 0;
+  border: 2px solid rgba(255,180,90,.15);
+  border-top-color: var(--saffron-light);
+  animation: spin 1.4s linear infinite;
+}
+.loader-ring.r2 {
+  inset: 22px;
+  border: 2px solid rgba(255,255,255,.1);
+  border-bottom-color: rgba(255,255,255,.7);
+  animation: spin 2s linear infinite reverse;
+}
+.loader-ring.r3 {
+  inset: 50px;
+  border: 1.5px solid rgba(91,63,165,.3);
+  border-left-color: var(--cosmos-light);
+  animation: spin 2.8s linear infinite;
+}
+.loader-core {
+  position: absolute;
+  inset: 78px;
+  background: radial-gradient(circle, var(--saffron-light), var(--saffron));
+  border-radius: 50%;
+  box-shadow: 0 0 30px var(--saffron-glow);
+  animation: pulse 1.6s ease-in-out infinite;
+}
+.gen-status {
+  font-size: 14px; color: rgba(255,255,255,.65);
+  text-align: center; line-height: 1.6;
+}
+.gen-status strong {
+  color: #fff; display: block; margin-bottom: 8px; font-size: 18px;
+  font-weight: 700; letter-spacing: -.01em;
+}
+
+/* ============ CHART REVEAL ============ */
+.reveal {
+  background:
+    radial-gradient(ellipse at 70% 0%, rgba(255,180,90,.15), transparent 60%),
+    radial-gradient(ellipse at 30% 100%, rgba(91,63,165,.2), transparent 60%),
+    linear-gradient(180deg, #0B0F2A 0%, #1A0F3D 50%, #2E1A5C 100%);
+  color: #fff; min-height: 100%; padding: 0;
+  position: relative;
+}
+.reveal .content { padding: 18px 24px 24px; }
+.reveal .eyebrow {
+  font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--saffron-light); font-weight: 700;
+  margin-bottom: 8px;
+  animation: fadeIn .6s .2s both;
+}
+.reveal h1 {
+  font-size: 30px; line-height: 1.15; font-weight: 800;
+  margin: 0 0 22px; letter-spacing: -.025em; color: #fff;
+  animation: fadeUp .8s .4s both;
+}
+.reveal h1 em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--saffron-light);
+}
+.chart-wrap {
+  background:
+    radial-gradient(circle at center, rgba(255,180,90,.08), transparent 70%);
+  border: 1px solid rgba(255,180,90,.25);
+  border-radius: 20px;
+  padding: 22px;
+  margin-bottom: 22px;
+  display: flex; justify-content: center;
+  animation: scaleIn .8s .6s both;
+  backdrop-filter: blur(10px);
+}
+.insight-card {
+  background: rgba(255,255,255,.06);
+  backdrop-filter: blur(20px);
+  border-left: 3px solid var(--saffron-light);
+  padding: 16px 18px;
+  border-radius: 12px;
+  margin-bottom: 10px;
+  border: 1px solid rgba(255,255,255,.08);
+  border-left: 3px solid var(--saffron-light);
+}
+.insight-card .label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--saffron-light); margin-bottom: 6px; font-weight: 800;
+  display: flex; align-items: center; gap: 6px;
+}
+.insight-card .text { font-size: 14px; line-height: 1.55; color: #fff; }
+.insight-card .text strong { color: var(--saffron-light); }
+.reveal-cta { padding: 0 24px 24px; }
+
+/* ============ HOME ============ */
+.home-header {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 0 4px 14px;
+}
+.greeting {
+  font-size: 13px; color: var(--slate-2);
+  display: block;
+}
+.greeting strong {
+  color: var(--ink); font-weight: 700; display: block; font-size: 20px;
+  letter-spacing: -.015em; margin-top: 2px;
+}
+.greeting strong em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--saffron);
+}
+.streak-badge {
+  display: flex; align-items: center; gap: 6px;
+  background: #fff; padding: 8px 12px;
+  border-radius: 100px;
+  border: 1px solid var(--hair);
+  font-size: 12px; font-weight: 700;
+  color: var(--ink);
+  box-shadow: var(--shadow-sm);
+}
+.streak-flame { animation: float 2s ease-in-out infinite; }
+
+.cosmic-card {
+  background:
+    radial-gradient(ellipse at top right, rgba(91,63,165,.4), transparent 60%),
+    linear-gradient(135deg, #0B0F2A 0%, #2E1A5C 100%);
+  color: #fff; padding: 24px; border-radius: 22px;
+  margin-bottom: 22px; position: relative; overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.cosmic-card .pattern {
+  position: absolute; right: -40px; top: -40px;
+  width: 180px; height: 180px;
+  opacity: .25;
+  animation: spin 60s linear infinite;
+}
+.cosmic-card .label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--saffron-light); font-weight: 800; margin-bottom: 10px;
+}
+.cosmic-card h3 {
+  font-size: 18px; margin: 0 0 8px; font-weight: 700; line-height: 1.35;
+  letter-spacing: -.015em;
+}
+.cosmic-card h3 em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--saffron-light);
+}
+.cosmic-card p { font-size: 14px; line-height: 1.55; margin: 0 0 16px; color: rgba(255,255,255,.85); }
+.cosmic-card .footer-row {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-top: 4px;
+}
+.cosmic-card .read-more {
+  font-size: 13px; color: var(--saffron-light); font-weight: 600;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.cosmic-card .date-pill {
+  font-size: 10px; padding: 4px 10px;
+  background: rgba(255,255,255,.1);
+  border-radius: 100px;
+  font-weight: 600; letter-spacing: .05em; text-transform: uppercase;
+}
+
+.ask-block { margin-bottom: 22px; }
+.ask-block h3 {
+  font-size: 17px; margin: 0 0 14px; font-weight: 700; color: var(--midnight);
+  letter-spacing: -.01em;
+}
+.ask-input {
+  background: #fff;
+  border: 1.5px solid var(--hair);
+  border-radius: 16px;
+  padding: 14px 16px;
+  font-size: 15px; color: var(--slate-2);
+  display: flex; align-items: center; justify-content: space-between;
+  cursor: pointer;
+  transition: all .15s;
+}
+.ask-input:hover { border-color: var(--saffron); transform: translateY(-1px); }
+.ask-input .send-btn {
+  width: 34px; height: 34px;
+  background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+  color: #fff;
+  display: grid; place-items: center; border-radius: 10px;
+  font-size: 16px;
+  box-shadow: 0 4px 10px rgba(232,120,12,.3);
+}
+
+.starters { display: flex; flex-direction: column; gap: 8px; margin-top: 14px; }
+.starter-pill {
+  display: flex; align-items: center; gap: 10px;
+  background: #fff; padding: 13px 14px; border-radius: 14px;
+  border: 1px solid var(--hair);
+  font-size: 13px; color: var(--ink);
+  cursor: pointer;
+  font-weight: 500;
+  transition: all .15s cubic-bezier(.34,1.56,.64,1);
+}
+.starter-pill:hover {
+  transform: translateY(-1px); border-color: var(--saffron);
+  box-shadow: 0 4px 12px rgba(232,120,12,.1);
+}
+.starter-pill .tag {
+  font-size: 9px; padding: 3px 7px; border-radius: 5px;
+  background: var(--parchment-2); color: var(--saffron-dark);
+  text-transform: uppercase; letter-spacing: .06em; font-weight: 800;
+  flex-shrink: 0;
+}
+.starter-pill .tag.love { background: #FCE7F3; color: #9D174D; }
+.starter-pill .tag.career { background: #DBEAFE; color: #1E40AF; }
+.starter-pill .tag.life { background: #FEF3C7; color: #92400E; }
+.starter-pill .tag.family { background: #DCFCE7; color: #166534; }
+.starter-pill .tag.money { background: #FCE7F3; color: #9D174D; }
+
+.section-head {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin: 20px 0 12px;
+}
+.section-head h3 {
+  font-size: 16px; margin: 0; font-weight: 700; color: var(--midnight);
+  letter-spacing: -.01em;
+}
+.section-head .link { font-size: 12px; color: var(--saffron); font-weight: 600; }
+
+.unlock-card {
+  background: #fff;
+  border: 1.5px dashed rgba(11,15,42,.1);
+  border-radius: 16px;
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 12px;
+  margin-bottom: 10px;
+  transition: all .15s;
+}
+.unlock-card:hover { border-color: var(--saffron); }
+.unlock-card .lock-icon {
+  width: 40px; height: 40px;
+  background: var(--parchment-2);
+  border-radius: 10px; display: grid; place-items: center;
+  font-size: 20px;
+}
+.unlock-card .info { flex: 1; }
+.unlock-card .info .name { font-size: 14px; font-weight: 700; color: var(--ink); }
+.unlock-card .info .sub { font-size: 12px; color: var(--slate-2); margin-top: 2px; }
+.unlock-card .days {
+  font-size: 11px; color: var(--saffron-dark); font-weight: 800;
+  background: var(--parchment); padding: 5px 9px; border-radius: 6px;
+}
+
+.vibe-check {
+  background: linear-gradient(135deg, #FFEDD5 0%, #FED7AA 100%);
+  border-radius: 18px;
+  padding: 18px;
+  margin-bottom: 22px;
+}
+.vibe-check .vibe-label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--saffron-dark); font-weight: 800; margin-bottom: 8px;
+}
+.vibe-check .vibe-title {
+  font-size: 15px; color: var(--midnight); font-weight: 700; margin-bottom: 12px;
+}
+.vibe-options { display: flex; gap: 8px; }
+.vibe-emoji {
+  flex: 1; padding: 12px 6px;
+  background: rgba(255,255,255,.6);
+  border-radius: 12px;
+  text-align: center;
+  cursor: pointer;
+  transition: all .15s cubic-bezier(.34,1.56,.64,1);
+  border: 1.5px solid transparent;
+}
+.vibe-emoji:hover { transform: translateY(-2px); background: #fff; }
+.vibe-emoji.selected { background: #fff; border-color: var(--saffron); }
+.vibe-emoji .emoji { font-size: 22px; display: block; margin-bottom: 4px; }
+.vibe-emoji .label { font-size: 10px; color: var(--slate); font-weight: 600; }
+
+/* ============ CHAT ============ */
+.chat-header {
+  position: absolute; top: 50px; left: 0; right: 0;
+  background: rgba(255,255,255,.85);
+  backdrop-filter: blur(20px);
+  padding: 14px 20px;
+  border-bottom: 1px solid rgba(11,15,42,.06);
+  display: flex; align-items: center; gap: 12px;
+  z-index: 30;
+}
+.chat-header .back {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  background: var(--hair-2); border-radius: 10px; font-size: 14px;
+  cursor: pointer; transition: all .15s;
+}
+.chat-header .back:hover { background: var(--hair); }
+.chat-header .avatar-ai {
+  width: 36px; height: 36px;
+  background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+  border-radius: 10px; display: grid; place-items: center;
+  color: #fff; font-weight: 800; font-size: 14px;
+  position: relative;
+}
+.chat-header .avatar-ai::after {
+  content: '';
+  position: absolute; bottom: 0; right: 0;
+  width: 10px; height: 10px;
+  background: var(--success);
+  border-radius: 50%; border: 2px solid #fff;
+}
+.chat-header .title { flex: 1; }
+.chat-header .title .name { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: -.005em; }
+.chat-header .title .status {
+  font-size: 11px; color: var(--success); font-weight: 600;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.chat-body {
+  padding: 84px 20px 110px;
+  height: 100%;
+  overflow-y: auto;
+}
+.chat-empty {
+  text-align: center; padding: 30px 0 18px;
+}
+.chat-empty .greeting-mark {
+  width: 56px; height: 56px;
+  background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+  border-radius: 16px;
+  display: grid; place-items: center;
+  margin: 0 auto 16px;
+  box-shadow: 0 8px 24px rgba(232,120,12,.3);
+  animation: float 3s ease-in-out infinite;
+}
+.chat-empty h3 {
+  font-size: 22px; margin: 0 0 6px; color: var(--midnight);
+  font-weight: 700; letter-spacing: -.02em;
+}
+.chat-empty h3 em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--saffron);
+}
+.chat-empty p { font-size: 13px; color: var(--slate-2); margin: 0 0 22px; line-height: 1.5; }
+
+.bubble {
+  max-width: 82%; padding: 13px 16px;
+  border-radius: 18px;
+  margin-bottom: 10px;
+  font-size: 14px; line-height: 1.55;
+}
+.bubble.user {
+  background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+  color: #fff;
+  margin-left: auto; border-bottom-right-radius: 6px;
+  box-shadow: 0 4px 12px rgba(232,120,12,.25);
+}
+.bubble.ai {
+  background: #fff; color: var(--ink);
+  border: 1px solid rgba(11,15,42,.06);
+  border-bottom-left-radius: 6px;
+  box-shadow: 0 1px 3px rgba(11,15,42,.04);
+}
+.bubble.ai strong { color: var(--saffron-dark); font-weight: 700; }
+.bubble.ai em.serif {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--cosmos);
+}
+
+.typing-indicator {
+  background: #fff;
+  border: 1px solid rgba(11,15,42,.06);
+  border-radius: 18px; border-bottom-left-radius: 6px;
+  padding: 14px 18px;
+  display: inline-flex; gap: 4px;
+  margin-bottom: 10px;
+}
+.typing-dot {
+  width: 8px; height: 8px;
+  background: var(--saffron);
+  border-radius: 50%;
+  animation: typing 1.2s ease-in-out infinite;
+}
+.typing-dot:nth-child(2) { animation-delay: .2s; }
+.typing-dot:nth-child(3) { animation-delay: .4s; }
+
+.typing-cursor {
+  display: inline-block;
+  width: 2px; height: 16px;
+  background: var(--saffron);
+  margin-left: 2px;
+  vertical-align: middle;
+  animation: blink 1s step-end infinite;
+}
+
+.remedy-card {
+  background: linear-gradient(135deg, var(--parchment) 0%, var(--parchment-2) 100%);
+  border: 1px solid var(--saffron-light);
+  border-radius: 16px;
+  padding: 18px;
+  margin: 12px 0 16px;
+  position: relative;
+  box-shadow: 0 4px 16px rgba(232,120,12,.08);
+}
+.remedy-card::before {
+  content: '✦';
+  position: absolute; top: -10px; left: 16px;
+  background: var(--saffron); color: #fff;
+  width: 24px; height: 24px; border-radius: 50%;
+  display: grid; place-items: center;
+  font-size: 12px; font-weight: 800;
+  box-shadow: 0 4px 12px rgba(232,120,12,.4);
+}
+.remedy-card .label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--saffron-dark); font-weight: 800; margin: 4px 0 8px;
+}
+.remedy-card h4 {
+  font-size: 15px; margin: 0 0 4px; color: var(--midnight);
+  font-weight: 700; letter-spacing: -.01em;
+}
+.remedy-card h4 em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+}
+.remedy-card p { font-size: 13px; margin: 0 0 14px; color: var(--ink-soft); line-height: 1.55; }
+.remedy-actions { display: flex; gap: 8px; }
+.remedy-btn {
+  flex: 1; padding: 9px;
+  background: #fff; border: 1px solid var(--saffron);
+  color: var(--saffron-dark);
+  border-radius: 10px; font-size: 12px; font-weight: 700;
+  cursor: pointer; font-family: inherit;
+  transition: all .15s;
+}
+.remedy-btn:hover { background: var(--saffron); color: #fff; }
+
+.chat-input-wrap {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 14px 16px; background: rgba(255,255,255,.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid rgba(11,15,42,.06);
+  display: flex; gap: 8px; align-items: center;
+  z-index: 30;
+}
+.chat-input-wrap input {
+  flex: 1; border: 1px solid var(--hair); border-radius: 22px;
+  padding: 11px 16px; font-size: 14px; font-family: inherit;
+  background: var(--hair-2);
+}
+.chat-input-wrap input:focus { outline: none; background: #fff; border-color: var(--saffron); }
+.send-circle {
+  width: 40px; height: 40px;
+  background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+  color: #fff;
+  border: none; border-radius: 50%;
+  display: grid; place-items: center;
+  cursor: pointer; font-size: 16px;
+  flex-shrink: 0;
+  box-shadow: 0 4px 12px rgba(232,120,12,.3);
+}
+.mic-circle {
+  width: 40px; height: 40px;
+  background: var(--hair-2); color: var(--slate);
+  border: none; border-radius: 50%;
+  display: grid; place-items: center;
+  cursor: pointer; font-size: 16px;
+  flex-shrink: 0;
+}
+.credit-meter {
+  position: absolute; bottom: 70px; right: 16px;
+  background: var(--midnight); color: #fff;
+  padding: 5px 10px; border-radius: 6px;
+  font-size: 10px; font-weight: 700;
+  z-index: 20;
+}
+
+/* Quick actions after AI answer */
+.quick-actions {
+  display: flex; gap: 8px; flex-wrap: wrap;
+  margin-bottom: 12px;
+  animation: fadeUp .4s ease-out both;
+}
+.quick-action {
+  background: rgba(255,255,255,.8);
+  border: 1px solid var(--hair);
+  padding: 7px 12px;
+  border-radius: 100px;
+  font-size: 12px; color: var(--ink);
+  font-weight: 600;
+  cursor: pointer;
+  transition: all .15s;
+}
+.quick-action:hover { background: var(--midnight); color: #fff; border-color: var(--midnight); }
+
+/* ============ MY CHART ============ */
+.chart-screen {
+  background:
+    radial-gradient(ellipse at top, rgba(255,180,90,.1), transparent 60%),
+    linear-gradient(180deg, #0B0F2A 0%, #2E1A5C 100%);
+  color: #fff; min-height: 100%; padding: 0;
+}
+.chart-screen .header {
+  padding: 14px 20px;
+  display: flex; align-items: center; gap: 12px;
+}
+.chart-screen .header .back {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  background: rgba(255,255,255,.1); border-radius: 10px; cursor: pointer;
+  color: #fff; font-size: 14px;
+  backdrop-filter: blur(10px);
+}
+.chart-screen .header h2 { font-size: 17px; font-weight: 700; margin: 0; color: #fff; letter-spacing: -.015em; }
+.chart-screen .header .share-btn {
+  margin-left: auto;
+  background: rgba(255,255,255,.1); padding: 8px 12px; border-radius: 10px;
+  font-size: 12px; font-weight: 600; cursor: pointer;
+  backdrop-filter: blur(10px);
+}
+.chart-screen .body { padding: 0 24px 20px; }
+.chart-screen .big-chart {
+  display: flex; justify-content: center; padding: 12px 0;
+}
+.placement-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  margin-top: 16px;
+}
+.placement {
+  background: rgba(255,255,255,.05);
+  backdrop-filter: blur(10px);
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.08);
+}
+.placement .planet {
+  font-size: 10px; color: var(--saffron-light); text-transform: uppercase;
+  letter-spacing: .08em; font-weight: 800;
+}
+.placement .sign {
+  font-size: 14px; color: #fff; margin-top: 2px; font-weight: 600;
+  letter-spacing: -.005em;
+}
+
+/* ============ PROFILE ============ */
+.profile-header {
+  display: flex; align-items: center; gap: 14px;
+  background:
+    radial-gradient(circle at top right, rgba(91,63,165,.4), transparent 60%),
+    linear-gradient(135deg, #0B0F2A 0%, #2E1A5C 100%);
+  padding: 26px;
+  border-radius: 22px;
+  color: #fff;
+  margin-bottom: 18px;
+  position: relative; overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.avatar {
+  width: 62px; height: 62px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+  display: grid; place-items: center;
+  font-size: 26px; font-weight: 800; color: #fff;
+  box-shadow: 0 0 0 4px rgba(255,255,255,.1);
+}
+.profile-header .name {
+  font-size: 19px; font-weight: 700;
+  letter-spacing: -.015em;
+}
+.profile-header .meta { font-size: 12px; color: rgba(255,255,255,.7); margin-top: 4px; }
+.profile-header .meta strong { color: var(--saffron-light); font-weight: 700; }
+
+.pass-card {
+  background:
+    radial-gradient(ellipse at top right, rgba(255,255,255,.2), transparent 60%),
+    linear-gradient(135deg, var(--saffron) 0%, var(--saffron-dark) 100%);
+  color: #fff;
+  padding: 22px;
+  border-radius: 20px;
+  margin-bottom: 22px;
+  box-shadow: 0 12px 32px rgba(232,120,12,.25);
+  position: relative; overflow: hidden;
+}
+.pass-card::before {
+  content: '✦';
+  position: absolute; top: 18px; right: 22px;
+  font-size: 28px; color: rgba(255,255,255,.4);
+  animation: spin 20s linear infinite;
+}
+.pass-card .tag {
+  font-size: 10px; background: rgba(255,255,255,.2);
+  padding: 5px 10px; border-radius: 6px;
+  text-transform: uppercase; letter-spacing: .1em; font-weight: 800;
+  display: inline-block; margin-bottom: 10px;
+}
+.pass-card h3 { font-size: 22px; margin: 0 0 6px; font-weight: 800; letter-spacing: -.02em; }
+.pass-card h3 em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+}
+.pass-card p { font-size: 13px; margin: 0 0 16px; color: rgba(255,255,255,.88); line-height: 1.5; }
+.pass-card .upgrade-btn {
+  background: #fff; color: var(--saffron-dark);
+  padding: 11px 20px; border-radius: 12px;
+  font-size: 13px; font-weight: 800;
+  display: inline-block; cursor: pointer;
+  letter-spacing: -.005em;
+}
+
+.menu-list {
+  background: rgba(255,255,255,.7);
+  backdrop-filter: blur(20px);
+  border-radius: 16px;
+  overflow: hidden;
+  border: 1px solid rgba(11,15,42,.06);
+  margin-bottom: 14px;
+}
+.menu-item {
+  display: flex; align-items: center; gap: 14px;
+  padding: 15px 16px;
+  border-bottom: 1px solid rgba(11,15,42,.05);
+  cursor: pointer;
+  transition: background .15s;
+}
+.menu-item:last-child { border-bottom: none; }
+.menu-item:hover { background: var(--parchment-2); }
+.menu-item .icon {
+  width: 36px; height: 36px;
+  background: var(--parchment-2);
+  border-radius: 10px; display: grid; place-items: center;
+  font-size: 15px;
+}
+.menu-item .text { flex: 1; font-size: 14px; color: var(--ink); font-weight: 600; letter-spacing: -.005em; }
+.menu-item .arrow { color: var(--slate-2); font-size: 14px; }
+
+/* ============ PAYWALL ============ */
+.paywall {
+  background:
+    radial-gradient(ellipse at top, rgba(255,180,90,.18), transparent 60%),
+    linear-gradient(180deg, #0B0F2A 0%, #2E1A5C 100%);
+  color: #fff; min-height: 100%; padding: 0;
+  overflow-y: auto;
+  position: relative;
+}
+.paywall .close {
+  position: absolute; top: 60px; right: 20px;
+  width: 36px; height: 36px;
+  background: rgba(255,255,255,.1); color: #fff;
+  border-radius: 50%; display: grid; place-items: center;
+  cursor: pointer; z-index: 10; font-size: 18px;
+  backdrop-filter: blur(10px);
+}
+.paywall .content { padding: 70px 24px 24px; }
+.paywall .pre-headline {
+  font-size: 11px; letter-spacing: .2em; text-transform: uppercase;
+  color: var(--saffron-light); font-weight: 700;
+  margin-bottom: 10px;
+}
+.paywall h1 {
+  font-size: 28px; line-height: 1.15; font-weight: 800;
+  margin: 0 0 10px; color: #fff; letter-spacing: -.025em;
+}
+.paywall h1 em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--saffron-light);
+}
+.paywall .sub { font-size: 14px; color: rgba(255,255,255,.7); margin: 0 0 28px; line-height: 1.55; }
+.plan-card {
+  background: rgba(255,255,255,.06);
+  backdrop-filter: blur(20px);
+  border: 1.5px solid rgba(255,255,255,.1);
+  border-radius: 16px;
+  padding: 16px;
+  margin-bottom: 10px;
+  cursor: pointer;
+  position: relative;
+  transition: all .15s;
+}
+.plan-card:hover { transform: translateY(-1px); border-color: rgba(255,180,90,.4); }
+.plan-card.recommended {
+  border-color: var(--saffron-light);
+  background: rgba(232,120,12,.15);
+}
+.plan-card .recommended-tag {
+  position: absolute; top: -10px; right: 14px;
+  background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+  color: #fff;
+  padding: 3px 10px; border-radius: 6px;
+  font-size: 10px; font-weight: 800;
+  text-transform: uppercase; letter-spacing: .08em;
+  box-shadow: 0 4px 12px rgba(232,120,12,.4);
+}
+.plan-card .row { display: flex; justify-content: space-between; align-items: baseline; }
+.plan-card .nm { font-size: 15px; font-weight: 700; color: #fff; letter-spacing: -.01em; }
+.plan-card .pr { font-size: 26px; font-weight: 800; color: var(--saffron-light); letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.plan-card .desc { font-size: 12px; color: rgba(255,255,255,.7); margin-top: 4px; }
+.plan-card .per { font-size: 11px; color: rgba(255,255,255,.5); }
+
+.pass-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid rgba(255,255,255,.1); }
+.pass-headline {
+  font-size: 11px; color: var(--saffron-light); text-transform: uppercase;
+  letter-spacing: .15em; font-weight: 800; margin-bottom: 12px;
+  display: flex; align-items: center; gap: 6px;
+}
+
+/* ============ CONFIRMATION ============ */
+.confirmation {
+  display: flex; flex-direction: column; align-items: center;
+  justify-content: center; min-height: calc(100% - 50px);
+  text-align: center;
+  padding: 0 36px;
+  position: relative;
+}
+.success-check {
+  width: 90px; height: 90px;
+  background: linear-gradient(135deg, var(--success), #14532D);
+  color: #fff;
+  border-radius: 50%; display: grid; place-items: center;
+  font-size: 42px; margin-bottom: 28px;
+  animation: scaleBounce .6s cubic-bezier(.34,1.56,.64,1) both;
+  box-shadow: 0 12px 32px rgba(22,101,52,.3);
+}
+.confirmation h2 {
+  font-size: 28px; margin: 0 0 10px; color: var(--midnight);
+  font-weight: 800; letter-spacing: -.025em;
+  animation: fadeUp .6s ease-out .2s both;
+}
+.confirmation h2 em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--saffron);
+}
+.confirmation p {
+  font-size: 15px; color: var(--slate); margin: 0 0 32px; line-height: 1.55;
+  animation: fadeUp .6s ease-out .35s both;
+}
+.confirmation .btn-primary { animation: fadeUp .6s ease-out .5s both; }
+.confirmation .btn-ghost { animation: fadeUp .6s ease-out .6s both; }
+
+/* Confetti */
+.confetti {
+  position: absolute;
+  top: -20px;
+  width: 8px; height: 12px;
+  pointer-events: none;
+  animation: confetti-fall 3s cubic-bezier(.3, .15, .4, .95) forwards;
+}
+
+/* ============ OTP ============ */
+.otp-input {
+  display: flex; gap: 10px; justify-content: center; margin: 14px 0 28px;
+}
+.otp-box {
+  width: 50px; height: 60px;
+  border: 1.5px solid var(--hair);
+  border-radius: 14px;
+  text-align: center;
+  font-size: 24px; font-weight: 800;
+  background: #fff;
+  font-family: inherit;
+  color: var(--ink);
+  letter-spacing: -.02em;
+  transition: all .15s;
+}
+.otp-box.filled {
+  border-color: var(--saffron);
+  background: var(--parchment);
+  animation: scaleIn .3s cubic-bezier(.34,1.56,.64,1) both;
+}
+
+/* ============ DAY 14 / COMPATIBILITY ============ */
+.unlock-hero {
+  background:
+    radial-gradient(circle at 30% 50%, rgba(196,181,253,.55), transparent 60%),
+    linear-gradient(135deg, var(--lavender-100) 0%, var(--lavender-300) 100%);
+  padding: 48px 24px 36px;
+  text-align: center;
+  margin-bottom: 22px;
+  border-radius: 0 0 28px 28px;
+  position: relative;
+}
+.unlock-hero .icon-big {
+  font-size: 56px; margin-bottom: 14px;
+  animation: float 2.4s ease-in-out infinite;
+  display: inline-block;
+  filter: drop-shadow(0 6px 16px rgba(124,58,237,.25));
+}
+.unlock-hero h1 {
+  font-size: 26px; margin: 0 0 10px; color: var(--lavender-900);
+  font-weight: 800; letter-spacing: -.025em;
+}
+.unlock-hero h1 em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--lavender-700);
+}
+.unlock-hero p { font-size: 14px; margin: 0; color: var(--lavender-800); line-height: 1.55; }
+
+.compat-hero {
+  background:
+    radial-gradient(circle at 30% 50%, rgba(196,181,253,.45), transparent 60%),
+    linear-gradient(135deg, var(--lavender-100) 0%, var(--lavender-300) 100%);
+  padding: 26px 22px;
+  border-radius: 22px;
+  margin-bottom: 18px;
+  text-align: center;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid rgba(167,139,250,.2);
+}
+.compat-hero h2 {
+  font-size: 24px; margin: 0 0 6px; color: var(--lavender-900); font-weight: 800;
+  letter-spacing: -.02em;
+}
+.compat-hero h2 em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--lavender-700);
+}
+.compat-hero p { font-size: 13px; margin: 0; color: var(--lavender-800); }
+
+.score-ring {
+  width: 150px; height: 150px;
+  position: relative;
+  margin: 10px auto;
+}
+.score-ring .score-num {
+  position: absolute; inset: 0;
+  display: grid; place-items: center;
+  font-size: 42px; font-weight: 800; color: var(--midnight);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -.03em;
+}
+.score-ring .score-num small {
+  font-size: 11px; color: var(--slate-2); display: block;
+  margin-top: -2px; font-weight: 600;
+  letter-spacing: .05em; text-transform: uppercase;
+}
+
+.compat-row {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 13px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.compat-row:last-child { border-bottom: none; }
+.compat-row .lbl { font-size: 13px; color: var(--ink); font-weight: 600; min-width: 110px; }
+.bar {
+  flex: 1; height: 7px; background: var(--hair-2);
+  border-radius: 4px; margin: 0 14px; position: relative; overflow: hidden;
+}
+.bar-fill {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  background: linear-gradient(90deg, var(--saffron-light), var(--saffron));
+  border-radius: 4px;
+  transform-origin: left;
+  animation: scaleX 1s cubic-bezier(.34,1.56,.64,1) .3s both;
+}
+@keyframes scaleX { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+.compat-row .val {
+  font-size: 14px; color: var(--midnight); font-weight: 800;
+  min-width: 36px; text-align: right; font-variant-numeric: tabular-nums;
+}
+
+/* ============ COMMON ============ */
+.divider-text {
+  display: flex; align-items: center; gap: 14px;
+  margin: 22px 0;
+  font-size: 11px; color: var(--slate-2);
+  text-transform: uppercase; letter-spacing: .1em; font-weight: 600;
+}
+.divider-text::before, .divider-text::after {
+  content: ''; flex: 1; height: 1px; background: var(--hair);
+}
+.social-row { display: flex; gap: 10px; margin-bottom: 16px; }
+.social-btn {
+  flex: 1; padding: 13px;
+  background: #fff;
+  border: 1.5px solid var(--hair);
+  border-radius: 14px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  font-size: 14px; font-weight: 600; color: var(--ink);
+  cursor: pointer;
+  transition: all .15s;
+}
+.social-btn:hover { border-color: var(--midnight); transform: translateY(-1px); }
+.terms-text {
+  font-size: 11px; color: var(--slate-2); text-align: center; line-height: 1.55;
+  margin-top: 16px;
+}
+.terms-text a { color: var(--saffron); text-decoration: none; font-weight: 600; }
+
+/* ============ FTUE ============ */
+.ftue {
+  background:
+    radial-gradient(ellipse at top, rgba(255,180,90,.15), transparent 60%),
+    linear-gradient(180deg, var(--midnight) 0%, var(--cosmos) 100%);
+  color: #fff; min-height: 100%; padding: 0;
+  position: relative; overflow: hidden;
+}
+.ftue .content {
+  padding: 60px 32px 40px;
+  text-align: center;
+  position: relative; z-index: 5;
+}
+.ftue .big-mark {
+  width: 80px; height: 80px;
+  background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+  border-radius: 22px;
+  display: grid; place-items: center;
+  margin: 0 auto 24px;
+  box-shadow: 0 16px 40px rgba(232,120,12,.4);
+  animation: float 3s ease-in-out infinite;
+}
+.ftue h1 {
+  font-size: 30px; line-height: 1.15; font-weight: 800;
+  margin: 0 0 14px; letter-spacing: -.025em; color: #fff;
+}
+.ftue h1 em {
+  font-family: 'Instrument Serif', serif; font-style: italic; font-weight: 400;
+  color: var(--saffron-light);
+}
+.ftue p {
+  font-size: 15px; color: rgba(255,255,255,.78); margin: 0 0 36px; line-height: 1.55;
+}
+.ftue .perks-list {
+  display: flex; flex-direction: column; gap: 10px;
+  text-align: left; margin: 0 0 28px;
+}
+.ftue .perk-item {
+  display: flex; align-items: flex-start; gap: 12px;
+  background: rgba(255,255,255,.06);
+  backdrop-filter: blur(20px);
+  border: 1px solid rgba(255,255,255,.08);
+  padding: 14px 16px; border-radius: 14px;
+}
+.ftue .perk-item .icon-box {
+  width: 32px; height: 32px;
+  background: rgba(255,180,90,.15);
+  border-radius: 8px;
+  display: grid; place-items: center;
+  flex-shrink: 0; font-size: 16px;
+}
+.ftue .perk-item .text { flex: 1; }
+.ftue .perk-item .nm { font-size: 14px; color: #fff; font-weight: 700; letter-spacing: -.005em; }
+.ftue .perk-item .desc { font-size: 12px; color: rgba(255,255,255,.65); margin-top: 2px; line-height: 1.45; }
+.ftue .footer-block {
+  padding: 0 32px 36px;
+  position: relative; z-index: 5;
+}
+
+/* Time slots for daily update picker */
+.time-slots {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 10px; margin-bottom: 28px;
+}
+.time-slot {
+  background: rgba(255,255,255,.06);
+  backdrop-filter: blur(20px);
+  border: 1.5px solid rgba(255,255,255,.1);
+  padding: 18px 16px; border-radius: 14px;
+  cursor: pointer; text-align: center;
+  transition: all .15s cubic-bezier(.34,1.56,.64,1);
+}
+.time-slot:hover { transform: translateY(-2px); }
+.time-slot.selected {
+  background: rgba(232,120,12,.15);
+  border-color: var(--saffron-light);
+}
+.time-slot .ts-time {
+  font-size: 22px; font-weight: 800; color: #fff;
+  letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+.time-slot .ts-label {
+  font-size: 11px; color: rgba(255,255,255,.6);
+  margin-top: 4px; font-weight: 600;
+}
+
+/* Notification mockup card */
+.notif-mock {
+  background: rgba(255,255,255,.95);
+  color: var(--ink);
+  padding: 14px 16px;
+  border-radius: 14px;
+  display: flex; align-items: flex-start; gap: 12px;
+  margin: 0 0 32px;
+  box-shadow: 0 12px 32px rgba(0,0,0,.3);
+  position: relative;
+  animation: float 3s ease-in-out infinite;
+}
+.notif-mock .app-icon {
+  width: 38px; height: 38px;
+  background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+  border-radius: 9px;
+  display: grid; place-items: center;
+  flex-shrink: 0;
+  box-shadow: 0 4px 8px rgba(232,120,12,.3);
+}
+.notif-mock .app-icon svg { width: 20px; height: 20px; }
+.notif-mock .notif-body { flex: 1; text-align: left; }
+.notif-mock .notif-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 4px;
+}
+.notif-mock .notif-app-name { font-size: 12px; font-weight: 700; color: var(--ink); }
+.notif-mock .notif-time { font-size: 10px; color: var(--slate-2); }
+.notif-mock .notif-title { font-size: 13px; font-weight: 700; color: var(--ink); margin-bottom: 2px; }
+.notif-mock .notif-text { font-size: 12px; color: var(--slate); line-height: 1.4; }
+
+/* ============ PAYMENT ============ */
+.payment-screen {
+  background: var(--parchment);
+  min-height: 100%;
+}
+.payment-header {
+  padding: 16px 20px;
+  display: flex; align-items: center; gap: 12px;
+  background: #fff;
+  border-bottom: 1px solid var(--hair);
+}
+.payment-header .back {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  background: var(--hair-2); border-radius: 10px; cursor: pointer;
+  font-size: 14px;
+}
+.payment-header h2 { font-size: 17px; font-weight: 700; margin: 0; flex: 1; letter-spacing: -.01em; }
+.payment-header .secure-badge {
+  font-size: 10px; color: var(--success); font-weight: 700;
+  background: #DCFCE7; padding: 4px 8px; border-radius: 6px;
+  letter-spacing: .05em; text-transform: uppercase;
+  display: flex; align-items: center; gap: 4px;
+}
+
+.payment-summary {
+  background: #fff;
+  padding: 20px;
+  margin: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--hair);
+  box-shadow: var(--shadow-sm);
+}
+.payment-summary .label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--slate-2); font-weight: 800; margin-bottom: 8px;
+}
+.payment-summary .item-row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  padding: 6px 0;
+}
+.payment-summary .item-name { font-size: 14px; font-weight: 700; color: var(--ink); }
+.payment-summary .item-desc { font-size: 12px; color: var(--slate-2); margin-top: 2px; }
+.payment-summary .item-price {
+  font-size: 18px; font-weight: 800; color: var(--midnight);
+  letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+.payment-summary .tax-row {
+  display: flex; justify-content: space-between;
+  font-size: 12px; color: var(--slate-2);
+  padding: 4px 0;
+}
+.payment-summary .total-row {
+  display: flex; justify-content: space-between;
+  border-top: 1px solid var(--hair);
+  padding-top: 12px; margin-top: 8px;
+  align-items: baseline;
+}
+.payment-summary .total-row .lbl { font-size: 14px; font-weight: 700; color: var(--ink); }
+.payment-summary .total-row .amt {
+  font-size: 24px; font-weight: 800; color: var(--saffron);
+  letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+
+.method-list {
+  padding: 0 16px 24px;
+}
+.method-section-head {
+  font-size: 11px; color: var(--slate-2); text-transform: uppercase;
+  letter-spacing: .1em; font-weight: 800; margin: 16px 0 10px 4px;
+}
+.method-card {
+  background: #fff;
+  border: 1.5px solid var(--hair);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.method-card:hover { border-color: var(--saffron); transform: translateY(-1px); }
+.method-card.recommended { border-color: var(--saffron); background: rgba(232,120,12,.04); }
+.method-card .method-icon {
+  width: 40px; height: 40px;
+  background: var(--hair-2);
+  border-radius: 10px;
+  display: grid; place-items: center;
+  flex-shrink: 0;
+  font-size: 18px;
+}
+.method-card.upi .method-icon { background: linear-gradient(135deg, #097969, #16a34a); color: #fff; }
+.method-card.card .method-icon { background: linear-gradient(135deg, #1E40AF, #3B82F6); color: #fff; }
+.method-card.wallet .method-icon { background: linear-gradient(135deg, #7C2D12, #C2410C); color: #fff; }
+.method-card.netbank .method-icon { background: linear-gradient(135deg, #4C1D95, #7C3AED); color: #fff; }
+.method-card .text { flex: 1; }
+.method-card .nm { font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -.005em; }
+.method-card .sub { font-size: 12px; color: var(--slate-2); margin-top: 2px; }
+.method-card .tag-rec {
+  font-size: 9px; background: var(--saffron); color: #fff;
+  padding: 3px 7px; border-radius: 4px;
+  font-weight: 800; text-transform: uppercase; letter-spacing: .05em;
+}
+.method-card .arrow { color: var(--slate-2); font-size: 14px; }
+
+/* UPI apps grid */
+.upi-checkout {
+  padding: 0 16px 100px;
+}
+.upi-id-block {
+  background: #fff; padding: 16px;
+  border-radius: 14px;
+  border: 1px solid var(--hair);
+  margin-bottom: 16px;
+}
+.upi-id-block .label {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--slate-2); font-weight: 800; margin-bottom: 8px;
+}
+.upi-id-input {
+  border: 1.5px solid var(--hair);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 15px; font-family: inherit;
+  font-variant-numeric: tabular-nums;
+  background: var(--hair-2);
+  width: 100%;
+}
+.upi-apps-head {
+  font-size: 11px; color: var(--slate-2); text-transform: uppercase;
+  letter-spacing: .1em; font-weight: 800; margin: 4px 0 10px 4px;
+}
+.upi-apps-grid {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 10px;
+  margin-bottom: 16px;
+}
+.upi-app {
+  background: #fff;
+  border: 1.5px solid var(--hair);
+  border-radius: 12px;
+  padding: 14px;
+  display: flex; align-items: center; gap: 12px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.upi-app:hover { border-color: var(--saffron); transform: translateY(-1px); }
+.upi-app.selected { border-color: var(--saffron); background: rgba(232,120,12,.06); }
+.upi-app .app-logo {
+  width: 36px; height: 36px;
+  border-radius: 9px;
+  display: grid; place-items: center;
+  color: #fff;
+  font-weight: 800; font-size: 13px;
+  flex-shrink: 0;
+}
+.upi-app.gpay .app-logo { background: linear-gradient(135deg, #4285F4, #34A853); }
+.upi-app.phonepe .app-logo { background: linear-gradient(135deg, #5F259F, #6D28D9); }
+.upi-app.paytm .app-logo { background: linear-gradient(135deg, #00BAF2, #002970); }
+.upi-app.bhim .app-logo { background: linear-gradient(135deg, #F97316, #B45309); }
+.upi-app .nm { font-size: 13px; font-weight: 700; color: var(--ink); letter-spacing: -.005em; }
+
+.pay-cta-bar {
+  position: absolute; bottom: 0; left: 0; right: 0;
+  padding: 16px 20px 28px;
+  background: #fff;
+  border-top: 1px solid var(--hair);
+  display: flex; align-items: center; gap: 14px;
+}
+.pay-cta-bar .pay-amount {
+  flex: 1;
+}
+.pay-cta-bar .pay-label { font-size: 11px; color: var(--slate-2); text-transform: uppercase; letter-spacing: .1em; font-weight: 700; }
+.pay-cta-bar .pay-num {
+  font-size: 22px; font-weight: 800; color: var(--midnight);
+  letter-spacing: -.02em; font-variant-numeric: tabular-nums; margin-top: 2px;
+}
+.pay-cta-bar .pay-btn {
+  background: linear-gradient(135deg, var(--saffron), var(--saffron-dark));
+  color: #fff; border: none;
+  padding: 14px 28px;
+  border-radius: 14px;
+  font-size: 15px; font-weight: 800;
+  cursor: pointer;
+  box-shadow: 0 8px 20px rgba(232,120,12,.3);
+  letter-spacing: -.01em;
+  font-family: inherit;
+}
+
+/* Payment processing */
+.processing-screen {
+  background:
+    radial-gradient(ellipse at center, rgba(255,180,90,.1), transparent 60%),
+    linear-gradient(180deg, var(--midnight) 0%, var(--cosmos) 100%);
+  color: #fff;
+  min-height: 100%;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  padding: 36px;
+  position: relative;
+}
+.processing-spinner {
+  width: 90px; height: 90px;
+  border: 3px solid rgba(255,180,90,.2);
+  border-top-color: var(--saffron-light);
+  border-radius: 50%;
+  animation: spin 1.2s linear infinite;
+  margin-bottom: 28px;
+}
+.processing-screen h2 {
+  font-size: 22px; font-weight: 800; margin: 0 0 10px;
+  letter-spacing: -.02em; text-align: center;
+}
+.processing-screen p {
+  font-size: 14px; color: rgba(255,255,255,.7);
+  text-align: center; line-height: 1.55;
+  margin: 0 0 28px;
+}
+.processing-detail {
+  background: rgba(255,255,255,.06);
+  backdrop-filter: blur(10px);
+  border: 1px solid rgba(255,255,255,.1);
+  border-radius: 14px;
+  padding: 16px 18px;
+  width: 100%;
+  font-size: 13px;
+  color: rgba(255,255,255,.85);
+  margin-bottom: 20px;
+}
+.processing-detail .row {
+  display: flex; justify-content: space-between;
+  padding: 4px 0;
+}
+.processing-detail .row strong { color: #fff; font-variant-numeric: tabular-nums; }
+.processing-instructions {
+  font-size: 13px; color: var(--saffron-light);
+  text-align: center;
+  font-weight: 600;
+}
+
+/* ============ FAMILY PACK ============ */
+.simple-header {
+  padding: 16px 20px;
+  display: flex; align-items: center; gap: 12px;
+  background: #fff;
+  border-bottom: 1px solid var(--hair);
+}
+.simple-header .back {
+  width: 34px; height: 34px; display: grid; place-items: center;
+  background: var(--hair-2); border-radius: 10px; cursor: pointer;
+  font-size: 14px;
+}
+.simple-header h2 { font-size: 17px; font-weight: 700; margin: 0; flex: 1; letter-spacing: -.01em; }
+
+.member-card {
+  background: #fff;
+  border-radius: 14px; border: 1px solid var(--hair);
+  padding: 16px; margin-bottom: 10px;
+  display: flex; align-items: center; gap: 12px;
+}
+.member-card .member-avatar {
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  display: grid; place-items: center;
+  color: #fff; font-weight: 800; font-size: 16px;
+}
+.member-card .member-avatar.m1 { background: linear-gradient(135deg, var(--lavender-300), var(--lavender-700)); }
+.member-card .member-avatar.m2 { background: linear-gradient(135deg, #DBEAFE, #1E40AF); }
+.member-card .info { flex: 1; }
+.member-card .info .nm { font-size: 14px; font-weight: 700; color: var(--ink); letter-spacing: -.005em; }
+.member-card .info .sub { font-size: 12px; color: var(--slate-2); margin-top: 2px; }
+.member-card .arrow { color: var(--slate-2); }
+
+.add-member-btn {
+  background: var(--parchment-2);
+  border: 1.5px dashed var(--saffron);
+  border-radius: 14px;
+  padding: 18px;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  color: var(--saffron-dark);
+  font-weight: 700;
+  font-size: 14px;
+  cursor: pointer;
+  margin-bottom: 14px;
+}
+
+.family-limit {
+  background: linear-gradient(135deg, rgba(196,181,253,.25), rgba(237,233,254,.4));
+  border-left: 3px solid var(--lavender-600);
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: var(--ink-soft);
+}
+.family-limit strong { color: var(--lavender-700); }
+
+/* ============ MY MOMENTS ============ */
+.moments-filter {
+  display: flex; gap: 8px;
+  padding: 16px 20px 0;
+  overflow-x: auto;
+}
+.moments-filter::-webkit-scrollbar { display: none; }
+.moment-chip {
+  white-space: nowrap;
+  padding: 7px 14px;
+  border-radius: 100px;
+  background: #fff;
+  border: 1px solid var(--hair);
+  font-size: 12px; font-weight: 600;
+  color: var(--ink); cursor: pointer;
+}
+.moment-chip.active { background: var(--midnight); color: #fff; border-color: var(--midnight); }
+
+.moment-card {
+  background: #fff;
+  border-radius: 16px; border: 1px solid var(--hair);
+  padding: 16px; margin-bottom: 10px;
+  position: relative;
+  cursor: pointer;
+  transition: all .15s;
+}
+.moment-card:hover { transform: translateY(-1px); box-shadow: var(--shadow-md); }
+.moment-card .moment-head {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 8px;
+}
+.moment-card .moment-tag {
+  font-size: 9px; padding: 3px 7px; border-radius: 5px;
+  background: var(--parchment-2); color: var(--saffron-dark);
+  text-transform: uppercase; letter-spacing: .06em; font-weight: 800;
+}
+.moment-card .moment-tag.love { background: #FCE7F3; color: #9D174D; }
+.moment-card .moment-tag.career { background: #DBEAFE; color: #1E40AF; }
+.moment-card .moment-date {
+  font-size: 11px; color: var(--slate-2);
+}
+.moment-card .moment-q {
+  font-size: 14px; font-weight: 700; color: var(--midnight);
+  margin-bottom: 6px; letter-spacing: -.005em;
+}
+.moment-card .moment-a {
+  font-size: 13px; color: var(--slate); line-height: 1.5;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.moment-card .moment-a strong { color: var(--saffron-dark); }
+
+/* ============ BILLING ============ */
+.billing-section {
+  background: #fff;
+  border-radius: 16px;
+  padding: 18px; margin-bottom: 14px;
+  border: 1px solid var(--hair);
+}
+.billing-section h4 {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .1em;
+  color: var(--slate-2); font-weight: 800; margin: 0 0 10px;
+}
+.subscription-active {
+  background: linear-gradient(135deg, rgba(232,120,12,.08), rgba(232,120,12,.02));
+  border: 1px solid var(--saffron-light);
+  border-radius: 14px;
+  padding: 16px; margin-bottom: 14px;
+}
+.subscription-active .row {
+  display: flex; justify-content: space-between; align-items: baseline;
+  margin-bottom: 6px;
+}
+.subscription-active .name { font-size: 16px; font-weight: 800; color: var(--midnight); letter-spacing: -.01em; }
+.subscription-active .status {
+  font-size: 10px; background: var(--success); color: #fff;
+  padding: 3px 7px; border-radius: 5px;
+  font-weight: 800; text-transform: uppercase; letter-spacing: .05em;
+}
+.subscription-active .meta { font-size: 12px; color: var(--slate); margin-bottom: 10px; }
+.subscription-active .meta strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+.subscription-active .manage-row {
+  display: flex; gap: 8px; margin-top: 10px;
+}
+.subscription-active .manage-btn {
+  flex: 1; padding: 9px;
+  background: #fff; border: 1px solid var(--hair);
+  border-radius: 10px;
+  font-size: 12px; font-weight: 600; color: var(--ink);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.txn-list { margin-top: 8px; }
+.txn-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 0; border-bottom: 1px solid var(--hair);
+}
+.txn-row:last-child { border-bottom: none; }
+.txn-icon {
+  width: 36px; height: 36px;
+  background: var(--parchment-2); border-radius: 10px;
+  display: grid; place-items: center; font-size: 14px;
+}
+.txn-info { flex: 1; }
+.txn-info .nm { font-size: 13px; font-weight: 700; color: var(--ink); }
+.txn-info .sub { font-size: 11px; color: var(--slate-2); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.txn-amount {
+  font-size: 14px; font-weight: 800; color: var(--midnight);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ============ REFERRAL / COUPON ============ */
+.referral-block {
+  background: linear-gradient(135deg, rgba(255,180,90,.12), rgba(255,180,90,.04));
+  border: 1px dashed var(--saffron);
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin-top: 14px;
+  cursor: pointer;
+  transition: all .2s;
+}
+.referral-block.expanded { cursor: default; padding-bottom: 16px; }
+.referral-block .toggle-row {
+  display: flex; align-items: center; gap: 10px;
+}
+.referral-block .gift-icon {
+  width: 28px; height: 28px;
+  background: var(--saffron); color: #fff;
+  border-radius: 8px;
+  display: grid; place-items: center;
+  font-size: 14px;
+  flex-shrink: 0;
+}
+.referral-block .toggle-text {
+  flex: 1;
+  font-size: 13px;
+  color: var(--saffron-dark);
+  font-weight: 700;
+}
+.referral-block .toggle-icon {
+  color: var(--saffron);
+  font-size: 14px;
+  transition: transform .2s;
+}
+.referral-block.expanded .toggle-icon { transform: rotate(180deg); }
+.referral-block .input-row {
+  display: none;
+  margin-top: 12px;
+  gap: 8px;
+}
+.referral-block.expanded .input-row { display: flex; animation: fadeUp .3s ease-out both; }
+.referral-block .input-row input {
+  flex: 1;
+  border: 1.5px solid var(--saffron-light);
+  background: #fff;
+  border-radius: 10px;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--ink);
+  font-weight: 700;
+}
+.referral-block .apply-btn {
+  background: var(--saffron); color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 0 18px;
+  font-size: 13px; font-weight: 800;
+  cursor: pointer;
+  font-family: inherit;
+}
+.referral-applied {
+  display: none;
+  margin-top: 12px;
+  background: #DCFCE7;
+  border: 1px solid var(--success);
+  border-radius: 10px;
+  padding: 12px 14px;
+  font-size: 13px;
+  color: var(--success);
+  font-weight: 700;
+  align-items: center;
+  gap: 10px;
+}
+.referral-applied.show { display: flex; animation: scaleIn .4s cubic-bezier(.34,1.56,.64,1) both; }
+.referral-applied .check {
+  width: 22px; height: 22px;
+  background: var(--success); color: #fff;
+  border-radius: 50%; display: grid; place-items: center;
+  font-size: 12px; font-weight: 800;
+  flex-shrink: 0;
+}
+.referral-applied .text-block { flex: 1; line-height: 1.4; }
+.referral-applied .text-block .amount { font-size: 14px; font-weight: 800; }
+.referral-applied .text-block .note { font-size: 11px; color: #14532D; font-weight: 600; margin-top: 2px; }
+
+/* Wallet breakdown */
+.wallet-card {
+  background: linear-gradient(135deg, var(--midnight) 0%, var(--cosmos) 100%);
+  color: #fff;
+  border-radius: 18px;
+  padding: 22px;
+  margin-bottom: 14px;
+  position: relative;
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+}
+.wallet-card .wpattern {
+  position: absolute;
+  right: -30px; top: -30px;
+  width: 140px; height: 140px;
+  opacity: .12;
+  animation: spin 80s linear infinite;
+}
+.wallet-card .wlabel {
+  font-size: 10px; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--saffron-light); font-weight: 800; margin-bottom: 10px;
+}
+.wallet-card .wbalance {
+  font-size: 38px; font-weight: 800; color: #fff;
+  letter-spacing: -.03em;
+  margin-bottom: 6px;
+  font-variant-numeric: tabular-nums;
+}
+.wallet-card .wbalance small {
+  font-size: 16px; color: rgba(255,255,255,.6); font-weight: 600;
+  margin-left: 6px;
+}
+.wallet-card .wsub { font-size: 12px; color: rgba(255,255,255,.6); margin-bottom: 16px; }
+.wallet-breakdown {
+  display: grid; grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255,255,255,.1);
+  position: relative; z-index: 2;
+}
+.wb-item {
+  text-align: center;
+}
+.wb-item .wval {
+  font-size: 18px; font-weight: 800; color: #fff;
+  letter-spacing: -.02em; font-variant-numeric: tabular-nums;
+}
+.wb-item .wname {
+  font-size: 10px; color: rgba(255,255,255,.6);
+  text-transform: uppercase; letter-spacing: .08em; font-weight: 700;
+  margin-top: 2px;
+}
+
+.refer-earn-card {
+  background: linear-gradient(135deg, #FFEDD5 0%, #FED7AA 100%);
+  border-radius: 16px;
+  padding: 18px;
+  display: flex; align-items: center; gap: 14px;
+  margin-bottom: 14px;
+  cursor: pointer;
+  transition: all .15s;
+}
+.refer-earn-card:hover { transform: translateY(-1px); }
+.refer-earn-card .gift-big {
+  width: 48px; height: 48px;
+  background: var(--saffron); color: #fff;
+  border-radius: 12px;
+  display: grid; place-items: center;
+  font-size: 22px;
+  flex-shrink: 0;
+  animation: float 3s ease-in-out infinite;
+}
+.refer-earn-card .info { flex: 1; }
+.refer-earn-card .info .nm {
+  font-size: 15px; font-weight: 800; color: var(--midnight);
+  letter-spacing: -.005em;
+}
+.refer-earn-card .info .sub {
+  font-size: 12px; color: var(--ink-soft); margin-top: 2px; line-height: 1.4;
+}
+.refer-earn-card .arrow { color: var(--saffron-dark); font-size: 16px; font-weight: 800; }
+
+/* Coupon savings in payment */
+.coupon-saving-row {
+  display: flex; justify-content: space-between;
+  padding: 6px 0;
+  font-size: 12px;
+  color: var(--success);
+  font-weight: 700;
+}
+.coupon-saving-row strong { font-variant-numeric: tabular-nums; }
+
+/* ============ FOOTER ============ */
+.proto-footer {
+  max-width: 1480px; margin: 36px auto 0;
+  text-align: center;
+  font-size: 12px; color: var(--slate-2);
+}
+.proto-footer .brand-wordmark { font-size: 18px; }
+
+/* Floating particles */
+.particles-bg {
+  position: absolute; inset: 0; pointer-events: none; overflow: hidden;
+}
+.particle {
+  position: absolute;
+  width: 4px; height: 4px;
+  background: var(--saffron-light);
+  border-radius: 50%;
+  opacity: .3;
+  animation: float 4s ease-in-out infinite;
+}
+</style>
+</head>
+<body>
+
+<div class="proto-header">
+  <div class="proto-title">
+    <div class="brand-mark">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+        <circle cx="12" cy="12" r="10" stroke="white" stroke-width="1.5" opacity=".4"/>
+        <circle cx="12" cy="12" r="6" stroke="white" stroke-width="1.5" opacity=".7"/>
+        <circle cx="12" cy="12" r="2" fill="white"/>
+        <circle cx="12" cy="2" r="1.5" fill="white"/>
+        <circle cx="22" cy="12" r="1.2" fill="white"/>
+      </svg>
+    </div>
+    <div>
+      <h1>GeoAsk · MVP Prototype <span style="background:var(--saffron);color:#fff;font-size:10px;padding:3px 7px;border-radius:5px;vertical-align:middle;font-weight:800;letter-spacing:.05em;">v2 · HI-FI</span></h1>
+      <div class="sub">Animated splash · Streaming AI · Brand-book aligned · Built for Gen Z and AI-native audiences</div>
+    </div>
+  </div>
+  <div class="proto-meta">Use ← → arrows or tap elements in the phone to navigate</div>
+</div>
+
+<div class="app-shell">
+
+  <!-- LEFT NAV -->
+  <aside class="screen-nav" id="screenNav">
+    <div class="nav-section">
+      <h3>Onboarding</h3>
+      <div class="nav-item active" data-screen="splash"><span class="nav-num">1</span>Splash · Hero</div>
+      <div class="nav-item" data-screen="birthDate"><span class="nav-num">2</span>Birth Date</div>
+      <div class="nav-item" data-screen="birthTime"><span class="nav-num">3</span>Birth Time</div>
+      <div class="nav-item" data-screen="birthPlace"><span class="nav-num">4</span>Birth Place</div>
+      <div class="nav-item" data-screen="generating"><span class="nav-num">5</span>Generating Chart</div>
+      <div class="nav-item" data-screen="reveal"><span class="nav-num">6</span>Wow Moment</div>
+      <div class="nav-item" data-screen="signup"><span class="nav-num">7</span>Save Chart · Phone</div>
+      <div class="nav-item" data-screen="otp"><span class="nav-num">8</span>OTP Entry</div>
+    </div>
+    <div class="nav-section">
+      <h3>FTUE</h3>
+      <div class="nav-item" data-screen="ftueWelcome"><span class="nav-num">9</span>Welcome · Celebration</div>
+      <div class="nav-item" data-screen="ftueNotifications"><span class="nav-num">10</span>Notifications Permission</div>
+      <div class="nav-item" data-screen="ftueUpdateTime"><span class="nav-num">11</span>Daily Update Time</div>
+    </div>
+    <div class="nav-section">
+      <h3>Core App</h3>
+      <div class="nav-item" data-screen="home"><span class="nav-num">12</span>Home</div>
+      <div class="nav-item" data-screen="chatEmpty"><span class="nav-num">13</span>Chat · Empty</div>
+      <div class="nav-item" data-screen="chatActive"><span class="nav-num">14</span>Chat · Streaming reply</div>
+      <div class="nav-item" data-screen="myChart"><span class="nav-num">15</span>My Chart</div>
+    </div>
+    <div class="nav-section">
+      <h3>Profile</h3>
+      <div class="nav-item" data-screen="profile"><span class="nav-num">16</span>Profile · Home</div>
+      <div class="nav-item" data-screen="familyPack"><span class="nav-num">17</span>Family Pack</div>
+      <div class="nav-item" data-screen="myMoments"><span class="nav-num">18</span>My Moments</div>
+      <div class="nav-item" data-screen="billing"><span class="nav-num">19</span>Billing & Credits</div>
+    </div>
+    <div class="nav-section">
+      <h3>Payment</h3>
+      <div class="nav-item" data-screen="paywall"><span class="nav-num">20</span>Paywall</div>
+      <div class="nav-item" data-screen="paymentMethod"><span class="nav-num">21</span>Payment Method</div>
+      <div class="nav-item" data-screen="paymentCheckout"><span class="nav-num">22</span>UPI Checkout</div>
+      <div class="nav-item" data-screen="paymentProcessing"><span class="nav-num">23</span>Processing</div>
+      <div class="nav-item" data-screen="purchaseDone"><span class="nav-num">24</span>Purchase Confirm</div>
+    </div>
+    <div class="nav-section">
+      <h3>Phase 2 Unlock</h3>
+      <div class="nav-item" data-screen="day14"><span class="nav-num">25</span>Day 14 Unlock</div>
+      <div class="nav-item" data-screen="compatAdd"><span class="nav-num">26</span>Add Match</div>
+      <div class="nav-item" data-screen="compatResult"><span class="nav-num">27</span>Compatibility Result</div>
+    </div>
+  </aside>
+
+  <!-- PHONE -->
+  <div class="phone-stage">
+    <div class="phone-frame">
+      <div class="phone-screen" id="phoneScreen">
+        <div class="notch"></div>
+
+        <!-- ========== 1. SPLASH ========== -->
+        <div class="screen active" data-screen="splash">
+          <div class="splash">
+            <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+            <div class="stars-bg" id="starsBg"></div>
+            <div class="orbit-system">
+              <div class="orbit-ring r1"></div>
+              <div class="orbit-ring r2"></div>
+              <div class="orbit-ring r3"></div>
+              <div class="orbit-planet" style="animation-duration: 8s; animation-delay: 0s;"></div>
+              <div class="orbit-planet p2" style="animation-duration: 14s; animation-delay: -3s; --orbit-radius: 90px;"></div>
+              <div class="orbit-planet p3" style="animation-duration: 22s; animation-delay: -8s; --orbit-radius: 130px;"></div>
+            </div>
+
+            <div class="top-bar">
+              <div class="mark-mini">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" stroke="white" stroke-width="1.5" opacity=".4"/>
+                  <circle cx="12" cy="12" r="6" stroke="white" stroke-width="1.5" opacity=".7"/>
+                  <circle cx="12" cy="12" r="2" fill="white"/>
+                  <circle cx="12" cy="2" r="1.5" fill="white"/>
+                </svg>
+              </div>
+              <div class="wordmark"><span class="geo-light">Geo</span><span class="ask-light">Ask</span></div>
+            </div>
+
+            <div class="content">
+              <div class="tagline">✦ &nbsp; Ancient wisdom. AI fast.</div>
+              <h1>Your real horoscope.<br/><span class="accent">Free</span> in 60 seconds.</h1>
+              <p>Personalised AI guidance built on your actual birth chart — not your sun sign. Ask anything about love, career, or what's coming next.</p>
+
+              <div class="social-proof">
+                <div class="user-stack">
+                  <div class="user-pic">P</div>
+                  <div class="user-pic p2">A</div>
+                  <div class="user-pic p3">R</div>
+                  <div class="user-pic p4">S</div>
+                </div>
+                <span class="social-stars">★★★★★</span>
+                <span>4.8 · Loved by 100k+ users in India</span>
+              </div>
+            </div>
+
+            <div class="footer-block">
+              <button class="btn-primary lg cta-pulse" data-next="birthDate">
+                Get My Free Birth Chart &nbsp;✦
+              </button>
+              <div class="sign-in">
+                Already have an account? <a href="#" data-next="signup">Sign in</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 2. BIRTH DATE ========== -->
+        <div class="screen" data-screen="birthDate">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="screen-content">
+            <div class="stepper stagger">
+              <div class="step-dot active"></div>
+              <div class="step-dot"></div>
+              <div class="step-dot"></div>
+              <div class="step-dot"></div>
+            </div>
+            <div class="stagger">
+              <h2 class="onb-title">When were you <em>born</em>?</h2>
+              <p class="onb-sub">Your birth date anchors your sun sign and rashi. We'll personalise everything from here.</p>
+              <div class="field-group">
+                <label class="field-label">Date of birth</label>
+                <input type="text" class="input" placeholder="DD / MM / YYYY" value="15 / 03 / 1995" />
+                <div class="field-hint">🔒 We never share your birth details. Used only to compute your chart.</div>
+              </div>
+            </div>
+            <div class="phone-bottom">
+              <button class="btn-primary" data-next="birthTime">Continue →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 3. BIRTH TIME ========== -->
+        <div class="screen" data-screen="birthTime">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="screen-content">
+            <div class="stepper stagger">
+              <div class="step-dot active"></div>
+              <div class="step-dot active"></div>
+              <div class="step-dot"></div>
+              <div class="step-dot"></div>
+            </div>
+            <div class="stagger">
+              <h2 class="onb-title">What <em>time</em>?</h2>
+              <p class="onb-sub">Time precision is the difference between accurate and generic. If you're unsure, ask a parent — it matters.</p>
+              <div class="field-group">
+                <label class="field-label">Time of birth</label>
+                <div class="time-wheel">
+                  <div class="wheel-col">
+                    <button class="wheel-arrow">▲</button>
+                    <div class="wheel-num">07</div>
+                    <button class="wheel-arrow">▼</button>
+                  </div>
+                  <div class="wheel-sep">:</div>
+                  <div class="wheel-col">
+                    <button class="wheel-arrow">▲</button>
+                    <div class="wheel-num">42</div>
+                    <button class="wheel-arrow">▼</button>
+                  </div>
+                  <div class="wheel-col">
+                    <button class="wheel-arrow">▲</button>
+                    <div class="wheel-num">AM</div>
+                    <button class="wheel-arrow">▼</button>
+                  </div>
+                </div>
+                <div class="field-hint" style="display:flex; align-items:center; gap:6px; margin-top:12px;">
+                  <span>🤔</span> <a href="#" style="color:var(--saffron); font-weight:600; text-decoration:none;">I'm not sure of my exact time</a>
+                </div>
+              </div>
+            </div>
+            <div class="phone-bottom">
+              <button class="btn-primary" data-next="birthPlace">Continue →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 4. BIRTH PLACE ========== -->
+        <div class="screen" data-screen="birthPlace">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="screen-content">
+            <div class="stepper stagger">
+              <div class="step-dot active"></div>
+              <div class="step-dot active"></div>
+              <div class="step-dot active"></div>
+              <div class="step-dot"></div>
+            </div>
+            <div class="stagger">
+              <h2 class="onb-title">And <em>where</em>?</h2>
+              <p class="onb-sub">Your birth location sets your ascendant and the angles of your chart.</p>
+              <div class="field-group">
+                <label class="field-label">City of birth</label>
+                <input type="text" class="input" placeholder="Start typing your city…" value="Pune, Maharashtra, India" />
+              </div>
+              <div style="background:#fff; border-radius:14px; padding:14px 16px; display:flex; gap:12px; align-items:flex-start; border:1px solid var(--hair); margin-top:12px; box-shadow: var(--shadow-sm);">
+                <div style="width:38px; height:38px; background:var(--parchment-2); border-radius:10px; display:grid; place-items:center; font-size:18px;">📍</div>
+                <div>
+                  <div style="font-size:14px; font-weight:700; color:var(--ink);">Pune, Maharashtra</div>
+                  <div style="font-size:12px; color:var(--slate-2); margin-top:2px; font-variant-numeric: tabular-nums;">18.5204° N · 73.8567° E · IST</div>
+                </div>
+              </div>
+            </div>
+            <div class="phone-bottom">
+              <button class="btn-primary" data-next="generating">Generate My Chart ✦</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 5. GENERATING ========== -->
+        <div class="screen" data-screen="generating">
+          <div class="status-bar" style="color:#fff;"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="gen-loader">
+            <div class="cosmic-loader">
+              <div class="loader-ring r1"></div>
+              <div class="loader-ring r2"></div>
+              <div class="loader-ring r3"></div>
+              <div class="loader-core"></div>
+            </div>
+            <div class="gen-status">
+              <strong id="genStep">Mapping your chart…</strong>
+              <span id="genSub">Reading positions of 9 planets across 12 houses</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 6. REVEAL ========== -->
+        <div class="screen" data-screen="reveal">
+          <div class="status-bar" style="color:#fff;"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="reveal">
+            <div class="content">
+              <div class="eyebrow">✦ Your Birth Chart</div>
+              <h1>Welcome, Sayandip.<br/><em>Here's what your stars say.</em></h1>
+              <div class="chart-wrap" id="chartWrap">
+                <svg width="280" height="280" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg" id="revealChart">
+                  <rect x="20" y="20" width="240" height="240" fill="none" stroke="#FFB45A" stroke-width="1.5" stroke-dasharray="960" stroke-dashoffset="960" style="animation: drawLine 1.6s ease-out .8s forwards;"/>
+                  <line x1="20" y1="20" x2="260" y2="260" stroke="#FFB45A" stroke-width="1.5" stroke-dasharray="500" stroke-dashoffset="500" style="animation: drawLine 1.2s ease-out 1.4s forwards;"/>
+                  <line x1="260" y1="20" x2="20" y2="260" stroke="#FFB45A" stroke-width="1.5" stroke-dasharray="500" stroke-dashoffset="500" style="animation: drawLine 1.2s ease-out 1.6s forwards;"/>
+                  <line x1="140" y1="20" x2="20" y2="140" stroke="#FFB45A" stroke-width="1.5" stroke-dasharray="240" stroke-dashoffset="240" style="animation: drawLine 1s ease-out 1.8s forwards;"/>
+                  <line x1="140" y1="20" x2="260" y2="140" stroke="#FFB45A" stroke-width="1.5" stroke-dasharray="240" stroke-dashoffset="240" style="animation: drawLine 1s ease-out 2s forwards;"/>
+                  <line x1="20" y1="140" x2="140" y2="260" stroke="#FFB45A" stroke-width="1.5" stroke-dasharray="240" stroke-dashoffset="240" style="animation: drawLine 1s ease-out 2.2s forwards;"/>
+                  <line x1="260" y1="140" x2="140" y2="260" stroke="#FFB45A" stroke-width="1.5" stroke-dasharray="240" stroke-dashoffset="240" style="animation: drawLine 1s ease-out 2.4s forwards;"/>
+                  <g style="opacity: 0; animation: fadeIn .6s 3s forwards;">
+                    <text x="140" y="50" fill="#fff" font-size="11" font-weight="700" text-anchor="middle" font-family="Inter">Su</text>
+                    <text x="155" y="65" fill="#FFB45A" font-size="9" text-anchor="middle">Me</text>
+                    <text x="220" y="80" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Ve</text>
+                    <text x="240" y="140" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Ma</text>
+                    <text x="220" y="210" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Sa</text>
+                    <text x="140" y="240" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Mo</text>
+                    <text x="155" y="225" fill="#FFB45A" font-size="9" text-anchor="middle">Ke</text>
+                    <text x="60" y="210" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Ju</text>
+                    <text x="40" y="140" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Ra</text>
+                    <text x="60" y="80" fill="#FFB45A" font-size="9" text-anchor="middle">As</text>
+                  </g>
+                </svg>
+              </div>
+              <div style="opacity: 0; animation: fadeUp .6s 3.4s forwards;">
+                <div class="insight-card">
+                  <div class="label">★ Your sign</div>
+                  <div class="text">You're a <strong>Pisces ascendant</strong> with Moon in Cancer — emotionally deep, naturally intuitive, drawn to creative work.</div>
+                </div>
+              </div>
+              <div style="opacity: 0; animation: fadeUp .6s 3.7s forwards;">
+                <div class="insight-card">
+                  <div class="label">⚡ This year</div>
+                  <div class="text">Saturn in Pisces transits your <strong>1st house through 2027</strong> — a slow but transformative period for identity and career.</div>
+                </div>
+              </div>
+              <div style="opacity: 0; animation: fadeUp .6s 4s forwards;">
+                <div class="insight-card">
+                  <div class="label">🌟 Today's vibe</div>
+                  <div class="text">Moon in Taurus favours <strong>patience</strong>. Hold off on big decisions until Friday.</div>
+                </div>
+              </div>
+            </div>
+            <div class="reveal-cta" style="opacity: 0; animation: fadeUp .6s 4.4s forwards;">
+              <button class="btn-primary" data-next="signup">Save My Chart ✦</button>
+              <div class="terms-text" style="color:rgba(255,255,255,.5); margin-top:12px;">No payment needed. Save to access from any device.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 7. SIGNUP ========== -->
+        <div class="screen" data-screen="signup">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="screen-content stagger">
+            <h2 class="onb-title">Save your <em>chart</em></h2>
+            <p class="onb-sub">So you can access it from any device, and we can build your personalised guidance over time.</p>
+            <div class="field-group">
+              <label class="field-label">Mobile number</label>
+              <div style="display:flex; gap:8px;">
+                <input type="text" class="input" style="max-width:80px;" value="+91" />
+                <input type="tel" class="input" placeholder="Phone number" value="98765 43210" />
+              </div>
+            </div>
+            <div class="referral-block" id="signupReferral">
+              <div class="toggle-row">
+                <div class="gift-icon">🎁</div>
+                <div class="toggle-text">Got a referral code? Get ₹100 free credits</div>
+                <div class="toggle-icon">▼</div>
+              </div>
+              <div class="input-row">
+                <input type="text" placeholder="ENTER CODE" id="signupRefInput" maxlength="10" />
+                <button class="apply-btn" id="signupRefApply">Apply</button>
+              </div>
+              <div class="referral-applied" id="signupRefApplied">
+                <div class="check">✓</div>
+                <div class="text-block">
+                  <div class="amount">₹100 credits added to your wallet</div>
+                  <div class="note">Priya gets ₹50 on your first paid purchase</div>
+                </div>
+              </div>
+            </div>
+            <button class="btn-primary" data-next="otp" style="margin-top:16px;">Send OTP →</button>
+            <div class="divider-text">or continue with</div>
+            <div class="social-row">
+              <button class="social-btn">
+                <svg width="16" height="16" viewBox="0 0 16 16"><path fill="#4285F4" d="M15.5 8.18c0-.59-.05-1.16-.15-1.7H8v3.2h4.21c-.18.98-.73 1.81-1.55 2.36v1.97h2.51c1.47-1.35 2.33-3.34 2.33-5.83z"/><path fill="#34A853" d="M8 16c2.1 0 3.86-.7 5.15-1.89l-2.51-1.97c-.7.47-1.59.75-2.64.75-2.03 0-3.75-1.37-4.36-3.21H.99v2.03A8 8 0 0 0 8 16z"/><path fill="#FBBC05" d="M3.64 9.68a4.8 4.8 0 0 1 0-3.07V4.58H.99a8 8 0 0 0 0 7.13l2.65-2.03z"/><path fill="#EA4335" d="M8 3.17c1.14 0 2.17.39 2.97 1.16l2.23-2.23A8 8 0 0 0 .99 4.58l2.65 2.03C4.25 4.55 5.97 3.17 8 3.17z"/></svg>
+                Google
+              </button>
+              <button class="social-btn">
+                <svg width="16" height="16" viewBox="0 0 16 16"><path fill="currentColor" d="M11.36 8.32c.02 2.05 1.83 2.74 1.85 2.75-.02.05-.29.97-.95 1.93-.57.83-1.16 1.65-2.09 1.67-.91.02-1.21-.54-2.25-.54-1.04 0-1.37.52-2.23.55-.9.04-1.58-.89-2.16-1.72-1.17-1.69-2.07-4.76-.86-6.84.59-1.03 1.66-1.69 2.81-1.7.88-.02 1.71.59 2.25.59.53 0 1.55-.73 2.62-.62.45.02 1.71.18 2.52 1.36-.07.04-1.51.88-1.49 2.62zM9.69 3.21c.48-.58.8-1.39.71-2.2-.69.03-1.53.46-2.02 1.04-.44.51-.83 1.33-.73 2.12.77.06 1.55-.39 2.04-.96z"/></svg>
+                Apple
+              </button>
+            </div>
+            <div class="terms-text">
+              By continuing you agree to GeoAsk's <a href="#">Terms</a> and <a href="#">Privacy Policy</a>.
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 8. OTP ========== -->
+        <div class="screen" data-screen="otp">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="screen-content stagger">
+            <h2 class="onb-title">Enter the <em>code</em></h2>
+            <p class="onb-sub">Sent to +91 98765 43210. <a href="#" style="color:var(--saffron); font-weight:600; text-decoration:none;">Change number</a></p>
+            <div class="otp-input">
+              <input class="otp-box filled" maxlength="1" value="4" style="animation-delay: 0s;"/>
+              <input class="otp-box filled" maxlength="1" value="7" style="animation-delay: .1s;"/>
+              <input class="otp-box filled" maxlength="1" value="2" style="animation-delay: .2s;"/>
+              <input class="otp-box filled" maxlength="1" value="9" style="animation-delay: .3s;"/>
+              <input class="otp-box" maxlength="1" />
+              <input class="otp-box" maxlength="1" />
+            </div>
+            <div style="text-align:center; font-size:13px; color:var(--slate-2); margin-bottom:28px;">
+              Resend in 0:28
+            </div>
+            <button class="btn-primary" data-next="ftueWelcome">Verify and continue ✦</button>
+          </div>
+        </div>
+
+        <!-- ========== 9. FTUE WELCOME ========== -->
+        <div class="screen" data-screen="ftueWelcome">
+          <div class="status-bar" style="color:#fff;"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="ftue" id="ftueWelcomeScreen">
+            <div class="stars-bg" id="ftueStars"></div>
+            <div class="content">
+              <div class="big-mark" style="animation: scaleBounce .6s cubic-bezier(.34,1.56,.64,1) both;">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" stroke="white" stroke-width="1.5" opacity=".4"/>
+                  <circle cx="12" cy="12" r="6" stroke="white" stroke-width="1.5" opacity=".7"/>
+                  <circle cx="12" cy="12" r="2" fill="white"/>
+                  <circle cx="12" cy="2" r="1.5" fill="white"/>
+                  <circle cx="22" cy="12" r="1.2" fill="white"/>
+                </svg>
+              </div>
+              <h1 style="opacity:0; animation: fadeUp .6s .3s forwards;">Welcome, <em>Sayandip.</em></h1>
+              <p style="opacity:0; animation: fadeUp .6s .5s forwards;">Your chart is saved. Let's set up your daily ritual so you get the most out of GeoAsk.</p>
+              <div class="perks-list">
+                <div class="perk-item" style="opacity:0; animation: fadeUp .5s .7s forwards;">
+                  <div class="icon-box">☾</div>
+                  <div class="text">
+                    <div class="nm">Daily cosmic update</div>
+                    <div class="desc">A 30-second read every morning, personalised to your chart</div>
+                  </div>
+                </div>
+                <div class="perk-item" style="opacity:0; animation: fadeUp .5s .85s forwards;">
+                  <div class="icon-box">✦</div>
+                  <div class="text">
+                    <div class="nm">5 free questions every day</div>
+                    <div class="desc">Ask anything about love, career, or life — refills at midnight</div>
+                  </div>
+                </div>
+                <div class="perk-item" style="opacity:0; animation: fadeUp .5s 1s forwards;">
+                  <div class="icon-box">💞</div>
+                  <div class="text">
+                    <div class="nm">Compatibility unlocks Day 14</div>
+                    <div class="desc">Free first match. We'll surprise you when it's ready.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <div class="footer-block" style="opacity:0; animation: fadeUp .6s 1.2s forwards;">
+              <button class="btn-primary cta-pulse" data-next="ftueNotifications">Let's set it up ✦</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 10. FTUE NOTIFICATIONS ========== -->
+        <div class="screen" data-screen="ftueNotifications">
+          <div class="status-bar" style="color:#fff;"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="ftue">
+            <div class="stars-bg" id="ftueStars2"></div>
+            <div class="content">
+              <div style="font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--saffron-light); font-weight:700; margin-bottom:14px;">Step 1 of 2</div>
+              <h1>Get your <em>daily update</em>.</h1>
+              <p>Enable notifications so we can deliver your personalised cosmic update each morning. One a day — never spam.</p>
+
+              <div class="notif-mock">
+                <div class="app-icon">
+                  <svg viewBox="0 0 24 24" fill="none">
+                    <circle cx="12" cy="12" r="10" stroke="white" stroke-width="1.5" opacity=".5"/>
+                    <circle cx="12" cy="12" r="6" stroke="white" stroke-width="1.5" opacity=".8"/>
+                    <circle cx="12" cy="12" r="2" fill="white"/>
+                  </svg>
+                </div>
+                <div class="notif-body">
+                  <div class="notif-head">
+                    <span class="notif-app-name">GeoAsk ✦</span>
+                    <span class="notif-time">9:00 AM</span>
+                  </div>
+                  <div class="notif-title">Today's cosmic update</div>
+                  <div class="notif-text">Moon enters Taurus — slow and steady wins today. Save the bold asks for Friday.</div>
+                </div>
+              </div>
+
+              <div style="background: rgba(255,255,255,.06); backdrop-filter: blur(20px); border: 1px solid rgba(255,255,255,.08); padding: 14px 16px; border-radius: 12px; font-size: 12px; color: rgba(255,255,255,.7); margin-bottom: 32px;">
+                <strong style="color: #fff;">What you'll get:</strong><br/>
+                One daily cosmic update at your chosen time. Reminders for things you've asked me to track. That's it.
+              </div>
+            </div>
+            <div class="footer-block">
+              <button class="btn-primary" data-next="ftueUpdateTime">Allow notifications ✦</button>
+              <div style="text-align:center; margin-top:14px; font-size:13px;">
+                <a href="#" data-next="ftueUpdateTime" style="color:rgba(255,255,255,.5); text-decoration:none; font-weight:600;">Maybe later</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 11. FTUE UPDATE TIME ========== -->
+        <div class="screen" data-screen="ftueUpdateTime">
+          <div class="status-bar" style="color:#fff;"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="ftue">
+            <div class="stars-bg" id="ftueStars3"></div>
+            <div class="content">
+              <div style="font-size:11px; letter-spacing:.2em; text-transform:uppercase; color:var(--saffron-light); font-weight:700; margin-bottom:14px;">Step 2 of 2</div>
+              <h1>When should we <em>say hi</em>?</h1>
+              <p>Pick a time for your daily cosmic update. You can change this anytime in Settings.</p>
+
+              <div class="time-slots">
+                <div class="time-slot">
+                  <div class="ts-time">6 AM</div>
+                  <div class="ts-label">Early bird</div>
+                </div>
+                <div class="time-slot selected">
+                  <div class="ts-time">9 AM</div>
+                  <div class="ts-label">Morning coffee</div>
+                </div>
+                <div class="time-slot">
+                  <div class="ts-time">12 PM</div>
+                  <div class="ts-label">Lunch break</div>
+                </div>
+                <div class="time-slot">
+                  <div class="ts-time">9 PM</div>
+                  <div class="ts-label">Before bed</div>
+                </div>
+              </div>
+
+              <div style="text-align:center; font-size:12px; color:rgba(255,255,255,.5); margin-bottom: 20px;">
+                Or pick a custom time
+              </div>
+            </div>
+            <div class="footer-block">
+              <button class="btn-primary cta-pulse" data-next="home">Take me home ✦</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== HOME ========== -->
+        <div class="screen" data-screen="home">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="screen-content stagger">
+            <div class="home-header">
+              <div>
+                <span class="greeting">Good morning,</span>
+                <strong class="greeting">Sayandip <em>✦</em></strong>
+              </div>
+              <div class="streak-badge">
+                <span class="streak-flame">🔥</span> 3 day streak
+              </div>
+            </div>
+
+            <div class="vibe-check">
+              <div class="vibe-label">✦ Vibe check</div>
+              <div class="vibe-title">How are you feeling today?</div>
+              <div class="vibe-options">
+                <div class="vibe-emoji"><span class="emoji">🌞</span><span class="label">Bright</span></div>
+                <div class="vibe-emoji selected"><span class="emoji">🌗</span><span class="label">Mixed</span></div>
+                <div class="vibe-emoji"><span class="emoji">🌧</span><span class="label">Heavy</span></div>
+                <div class="vibe-emoji"><span class="emoji">💫</span><span class="label">Excited</span></div>
+                <div class="vibe-emoji"><span class="emoji">😴</span><span class="label">Tired</span></div>
+              </div>
+            </div>
+
+            <div class="cosmic-card">
+              <svg class="pattern" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="50" cy="50" r="40" fill="none" stroke="#FFB45A" stroke-width=".6"/>
+                <circle cx="50" cy="50" r="28" fill="none" stroke="#FFB45A" stroke-width=".6"/>
+                <circle cx="50" cy="50" r="16" fill="none" stroke="#FFB45A" stroke-width=".6"/>
+                <circle cx="50" cy="10" r="3" fill="#FFB45A"/>
+                <circle cx="80" cy="50" r="2" fill="#FFB45A"/>
+                <circle cx="36" cy="64" r="2.5" fill="#5B3FA5"/>
+              </svg>
+              <div class="label">☾ Today's Cosmic Update</div>
+              <h3>Moon enters Taurus — <em>slow and steady wins.</em></h3>
+              <p>Hold off on big career conversations. Today favours quiet planning and small affirming wins. Save the bold asks for Friday.</p>
+              <div class="footer-row">
+                <div class="read-more">Read the full update →</div>
+                <div class="date-pill">Friday, May 15</div>
+              </div>
+            </div>
+
+            <div class="ask-block">
+              <h3>Ask anything ✦</h3>
+              <div class="ask-input" data-next="chatEmpty">
+                <span>What's on your mind today?</span>
+                <div class="send-btn">→</div>
+              </div>
+              <div class="starters">
+                <div class="starter-pill" data-next="chatActive">
+                  <span class="tag career">Career</span>
+                  Will I get the promotion this quarter?
+                </div>
+                <div class="starter-pill" data-next="chatActive">
+                  <span class="tag love">Love</span>
+                  Is this relationship right for me?
+                </div>
+                <div class="starter-pill" data-next="chatActive">
+                  <span class="tag life">Life</span>
+                  What does Saturn's transit mean for me?
+                </div>
+              </div>
+            </div>
+
+            <div class="section-head">
+              <h3>Coming up for you</h3>
+              <span class="link">See all →</span>
+            </div>
+            <div class="unlock-card">
+              <div class="lock-icon">💞</div>
+              <div class="info">
+                <div class="name">Love Compatibility Check</div>
+                <div class="sub">Unlocks on Day 14 of your journey</div>
+              </div>
+              <div class="days">9 days</div>
+            </div>
+            <div class="unlock-card">
+              <div class="lock-icon">💼</div>
+              <div class="info">
+                <div class="name">Career Window Report</div>
+                <div class="sub">Unlocks on Day 30 of your journey</div>
+              </div>
+              <div class="days">25 days</div>
+            </div>
+          </div>
+          <div class="tab-bar">
+            <div class="tab active"><div class="tab-icon">🏠</div>Home</div>
+            <div class="tab" data-next="chatEmpty"><div class="tab-icon">✦</div>Ask</div>
+            <div class="tab" data-next="myChart"><div class="tab-icon">☉</div>Chart</div>
+            <div class="tab" data-next="profile"><div class="tab-icon">👤</div>Profile</div>
+          </div>
+        </div>
+
+        <!-- ========== 10. CHAT EMPTY ========== -->
+        <div class="screen" data-screen="chatEmpty">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="chat-header">
+            <div class="back" data-next="home">←</div>
+            <div class="avatar-ai">✦</div>
+            <div class="title">
+              <div class="name">GeoAsk AI</div>
+              <div class="status"><span style="width:6px;height:6px;background:var(--success);border-radius:50%;display:inline-block;"></span>Always online</div>
+            </div>
+          </div>
+          <div class="chat-body">
+            <div class="chat-empty fade-up">
+              <div class="greeting-mark">
+                <svg width="28" height="28" viewBox="0 0 24 24" fill="none">
+                  <circle cx="12" cy="12" r="10" stroke="white" stroke-width="1.5" opacity=".4"/>
+                  <circle cx="12" cy="12" r="6" stroke="white" stroke-width="1.5" opacity=".7"/>
+                  <circle cx="12" cy="12" r="2" fill="white"/>
+                </svg>
+              </div>
+              <h3>Ask anything, <em>Sayandip.</em></h3>
+              <p>I've already mapped your chart. Try one of these or type your own.</p>
+            </div>
+            <div class="starters stagger">
+              <div class="starter-pill" data-next="chatActive">
+                <span class="tag career">Career</span>
+                Should I take the new job offer?
+              </div>
+              <div class="starter-pill" data-next="chatActive">
+                <span class="tag love">Love</span>
+                What's coming next in my love life?
+              </div>
+              <div class="starter-pill" data-next="chatActive">
+                <span class="tag life">Life</span>
+                Best dates to start something new this month?
+              </div>
+              <div class="starter-pill" data-next="chatActive">
+                <span class="tag family">Family</span>
+                How can I improve things with my mother?
+              </div>
+              <div class="starter-pill" data-next="chatActive">
+                <span class="tag money">Money</span>
+                When will my finances stabilise?
+              </div>
+            </div>
+          </div>
+          <div class="chat-input-wrap">
+            <button class="mic-circle">🎙</button>
+            <input type="text" placeholder="Ask anything…" />
+            <button class="send-circle" data-next="chatActive">→</button>
+          </div>
+          <div class="credit-meter">5 free Qs left today</div>
+        </div>
+
+        <!-- ========== 11. CHAT ACTIVE (STREAMING) ========== -->
+        <div class="screen" data-screen="chatActive">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="chat-header">
+            <div class="back" data-next="home">←</div>
+            <div class="avatar-ai">✦</div>
+            <div class="title">
+              <div class="name">GeoAsk AI</div>
+              <div class="status"><span style="width:6px;height:6px;background:var(--success);border-radius:50%;display:inline-block;"></span>Always online</div>
+            </div>
+          </div>
+          <div class="chat-body" id="chatBody">
+            <div class="bubble user fade-up">Should I take the new job offer? It's a 40% raise but I'd have to relocate to Bengaluru.</div>
+            <div id="aiStreamArea"></div>
+          </div>
+          <div class="chat-input-wrap">
+            <button class="mic-circle">🎙</button>
+            <input type="text" placeholder="Ask anything…" />
+            <button class="send-circle" data-next="paywall">→</button>
+          </div>
+          <div class="credit-meter">2 free Qs left today</div>
+        </div>
+
+        <!-- ========== 12. MY CHART ========== -->
+        <div class="screen" data-screen="myChart">
+          <div class="status-bar" style="color:#fff;"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="chart-screen">
+            <div class="header">
+              <div class="back" data-next="home">←</div>
+              <h2>Your Birth Chart</h2>
+              <div class="share-btn">↗ Share</div>
+            </div>
+            <div class="body stagger">
+              <div style="text-align:center; padding:8px 0 0;">
+                <div style="font-size:10px; letter-spacing:.15em; color:var(--saffron-light); text-transform:uppercase; font-weight:800;">PISCES ASCENDANT · CANCER MOON</div>
+                <div style="font-size:13px; color:rgba(255,255,255,.65); margin-top:6px; font-variant-numeric: tabular-nums;">Born 15 March 1995 · 7:42 AM · Pune</div>
+              </div>
+              <div class="big-chart">
+                <svg width="300" height="300" viewBox="0 0 280 280" xmlns="http://www.w3.org/2000/svg">
+                  <rect x="20" y="20" width="240" height="240" fill="none" stroke="#FFB45A" stroke-width="1.5"/>
+                  <line x1="20" y1="20" x2="260" y2="260" stroke="#FFB45A" stroke-width="1.5"/>
+                  <line x1="260" y1="20" x2="20" y2="260" stroke="#FFB45A" stroke-width="1.5"/>
+                  <line x1="140" y1="20" x2="20" y2="140" stroke="#FFB45A" stroke-width="1.5"/>
+                  <line x1="140" y1="20" x2="260" y2="140" stroke="#FFB45A" stroke-width="1.5"/>
+                  <line x1="20" y1="140" x2="140" y2="260" stroke="#FFB45A" stroke-width="1.5"/>
+                  <line x1="260" y1="140" x2="140" y2="260" stroke="#FFB45A" stroke-width="1.5"/>
+                  <text x="140" y="50" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Sun</text>
+                  <text x="155" y="65" fill="#FFB45A" font-size="9" text-anchor="middle">Mer</text>
+                  <text x="220" y="80" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Ven</text>
+                  <text x="240" y="140" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Mars</text>
+                  <text x="220" y="210" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Sat</text>
+                  <text x="140" y="240" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Moon</text>
+                  <text x="155" y="225" fill="#FFB45A" font-size="9" text-anchor="middle">Ket</text>
+                  <text x="60" y="210" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Jup</text>
+                  <text x="40" y="140" fill="#fff" font-size="11" font-weight="700" text-anchor="middle">Rah</text>
+                  <text x="60" y="80" fill="#FFB45A" font-size="9" text-anchor="middle">Asc</text>
+                </svg>
+              </div>
+              <div class="placement-grid">
+                <div class="placement"><div class="planet">Sun</div><div class="sign">Pisces · 1st</div></div>
+                <div class="placement"><div class="planet">Moon</div><div class="sign">Cancer · 5th</div></div>
+                <div class="placement"><div class="planet">Mercury</div><div class="sign">Pisces · 1st</div></div>
+                <div class="placement"><div class="planet">Venus</div><div class="sign">Aries · 2nd</div></div>
+                <div class="placement"><div class="planet">Mars</div><div class="sign">Taurus · 3rd</div></div>
+                <div class="placement"><div class="planet">Jupiter</div><div class="sign">Sagittarius · 10th</div></div>
+                <div class="placement"><div class="planet">Saturn</div><div class="sign">Aquarius · 12th</div></div>
+                <div class="placement"><div class="planet">Ascendant</div><div class="sign">Pisces · Revati</div></div>
+              </div>
+              <button class="btn-primary" style="margin-top:18px;" data-next="chatEmpty">Ask about my chart ✦</button>
+              <div style="text-align:center; margin-top:14px; font-size:11px; color:rgba(255,255,255,.5);">Methodology: Vedic · Lahiri ayanamsa · Reviewed by the GeoAsk Council</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 13. PROFILE ========== -->
+        <div class="screen" data-screen="profile">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="screen-content stagger">
+            <div class="profile-header">
+              <div class="avatar">S</div>
+              <div>
+                <div class="name">Sayandip Bagchi</div>
+                <div class="meta">Pisces ascendant · Joined May 2026</div>
+                <div class="meta" style="margin-top:6px;"><strong>★ 50 free credits remaining</strong></div>
+              </div>
+            </div>
+
+            <div class="pass-card">
+              <div class="tag">Cosmic Pass</div>
+              <h3>Unlimited <em>clarity</em>, ₹299/mo.</h3>
+              <p>Unlimited AI chat, all reports, family pack for 5 charts, priority human-expert access when it launches.</p>
+              <div class="upgrade-btn" data-next="paywall">Upgrade ✦</div>
+            </div>
+
+            <div class="refer-earn-card" data-next="billing">
+              <div class="gift-big">🎁</div>
+              <div class="info">
+                <div class="nm">Refer & earn ₹100</div>
+                <div class="sub">Friends get ₹100 free credits. You get ₹100 when they pay. Win-win.</div>
+              </div>
+              <div class="arrow">›</div>
+            </div>
+
+            <div class="menu-list">
+              <div class="menu-item" data-next="familyPack">
+                <div class="icon">👨‍👩‍👧</div>
+                <div class="text">Family pack · 2 of 5 added</div>
+                <div class="arrow">›</div>
+              </div>
+              <div class="menu-item" data-next="myChart">
+                <div class="icon">✦</div>
+                <div class="text">My birth chart</div>
+                <div class="arrow">›</div>
+              </div>
+              <div class="menu-item" data-next="myMoments">
+                <div class="icon">📖</div>
+                <div class="text">My moments · 3 saved readings</div>
+                <div class="arrow">›</div>
+              </div>
+              <div class="menu-item" data-next="billing">
+                <div class="icon">💳</div>
+                <div class="text">Credits and billing</div>
+                <div class="arrow">›</div>
+              </div>
+            </div>
+
+            <div class="menu-list">
+              <div class="menu-item">
+                <div class="icon">🔔</div>
+                <div class="text">Daily cosmic update · 9:00 AM</div>
+                <div class="arrow">›</div>
+              </div>
+              <div class="menu-item">
+                <div class="icon">🌐</div>
+                <div class="text">Language · English</div>
+                <div class="arrow">›</div>
+              </div>
+              <div class="menu-item">
+                <div class="icon">📋</div>
+                <div class="text">Methodology and accuracy</div>
+                <div class="arrow">›</div>
+              </div>
+              <div class="menu-item">
+                <div class="icon">💬</div>
+                <div class="text">Help and support</div>
+                <div class="arrow">›</div>
+              </div>
+            </div>
+
+            <div style="text-align:center; margin-top:16px; font-size:11px; color:var(--slate-2);">
+              GeoAsk v0.9 · MVP build · Made in India 🇮🇳
+            </div>
+          </div>
+          <div class="tab-bar">
+            <div class="tab" data-next="home"><div class="tab-icon">🏠</div>Home</div>
+            <div class="tab" data-next="chatEmpty"><div class="tab-icon">✦</div>Ask</div>
+            <div class="tab" data-next="myChart"><div class="tab-icon">☉</div>Chart</div>
+            <div class="tab active"><div class="tab-icon">👤</div>Profile</div>
+          </div>
+        </div>
+
+        <!-- ========== FAMILY PACK ========== -->
+        <div class="screen" data-screen="familyPack">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="simple-header">
+            <div class="back" data-next="profile">←</div>
+            <h2>Family pack</h2>
+            <div style="font-size:11px; color:var(--saffron-dark); font-weight:800; background:var(--parchment-2); padding:5px 9px; border-radius:6px;">2 / 5</div>
+          </div>
+          <div class="screen-content" style="padding-top: 20px;">
+            <div class="stagger">
+              <p style="font-size:14px; color:var(--slate); margin: 0 0 18px; line-height:1.55;">Add charts for family members so we can read their compatibility, transits, and remedies alongside yours.</p>
+
+              <div class="member-card">
+                <div class="member-avatar m1">P</div>
+                <div class="info">
+                  <div class="nm">Priya · Partner</div>
+                  <div class="sub">Cancer asc · Born 22 Jul 1994, Mumbai</div>
+                </div>
+                <div class="arrow">›</div>
+              </div>
+
+              <div class="member-card">
+                <div class="member-avatar m2">M</div>
+                <div class="info">
+                  <div class="nm">Mum · Family</div>
+                  <div class="sub">Libra asc · Born 4 Oct 1965, Kolkata</div>
+                </div>
+                <div class="arrow">›</div>
+              </div>
+
+              <div class="add-member-btn" data-next="compatAdd">
+                ✦ &nbsp; Add a family member
+              </div>
+
+              <div class="family-limit">
+                <strong>Family pack benefits.</strong><br/>
+                See real-time compatibility, transits, and reminders for everyone you add. Up to <strong>5 members</strong> on Cosmic Pass.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== MY MOMENTS ========== -->
+        <div class="screen" data-screen="myMoments">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="simple-header">
+            <div class="back" data-next="profile">←</div>
+            <h2>My moments</h2>
+            <div style="font-size:11px; color:var(--slate-2); font-weight:600;">3 saved</div>
+          </div>
+          <div class="moments-filter">
+            <div class="moment-chip active">All</div>
+            <div class="moment-chip">Career</div>
+            <div class="moment-chip">Love</div>
+            <div class="moment-chip">Life</div>
+            <div class="moment-chip">Family</div>
+          </div>
+          <div class="screen-content" style="padding-top: 16px;">
+            <div class="stagger">
+              <div class="moment-card" data-next="chatActive">
+                <div class="moment-head">
+                  <span class="moment-tag career">Career</span>
+                  <span class="moment-date">Today · 9:42 AM</span>
+                </div>
+                <div class="moment-q">Should I take the new job offer?</div>
+                <div class="moment-a"><strong>Take the offer.</strong> Your 10th house ruler Jupiter is well-placed in Cancer right now, and Saturn's transit through your 1st favours bold moves through 2027…</div>
+              </div>
+
+              <div class="moment-card">
+                <div class="moment-head">
+                  <span class="moment-tag love">Love</span>
+                  <span class="moment-date">Yesterday · 8:15 PM</span>
+                </div>
+                <div class="moment-q">Is Priya the right long-term partner?</div>
+                <div class="moment-a">You're <strong>strongly aligned</strong> on emotional rhythm and sensuality. The friction will appear around long-term values — specifically money. A single conversation before October will save 6 months…</div>
+              </div>
+
+              <div class="moment-card">
+                <div class="moment-head">
+                  <span class="moment-tag">Life</span>
+                  <span class="moment-date">2 days ago · 11:30 AM</span>
+                </div>
+                <div class="moment-q">What does Saturn's transit mean for me?</div>
+                <div class="moment-a">Saturn in your 1st house through 2027 is a <strong>slow but transformative</strong> period. Identity, body, and career discipline get tested — and rebuilt. You'll feel lighter from September onwards…</div>
+              </div>
+
+              <div style="text-align:center; margin-top:20px; padding: 18px; background: var(--parchment-2); border-radius: 12px; font-size: 13px; color: var(--slate);">
+                ✦ Saved readings sync across devices and never disappear
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== BILLING ========== -->
+        <div class="screen" data-screen="billing">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="simple-header">
+            <div class="back" data-next="profile">←</div>
+            <h2>Billing & credits</h2>
+          </div>
+          <div class="screen-content" style="padding-top: 18px;">
+            <div class="stagger">
+              <div class="subscription-active">
+                <div class="row">
+                  <span class="name">Cosmic Pass</span>
+                  <span class="status">Active</span>
+                </div>
+                <div class="meta">₹299/month · Renews on <strong>15 June 2026</strong></div>
+                <div class="meta">Payment method · UPI ending @okhdfc</div>
+                <div class="manage-row">
+                  <button class="manage-btn">Switch to annual · save 30%</button>
+                  <button class="manage-btn">Manage</button>
+                </div>
+              </div>
+
+              <div class="wallet-card">
+                <svg class="wpattern" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" fill="none" stroke="#FFB45A" stroke-width=".6"/>
+                  <circle cx="50" cy="50" r="28" fill="none" stroke="#FFB45A" stroke-width=".6"/>
+                </svg>
+                <div class="wlabel">✦ Cosmic Wallet</div>
+                <div class="wbalance">₹150 <small>+ ∞ Pass credits</small></div>
+                <div class="wsub">Use wallet credits at checkout, or stack with Cosmic Pass</div>
+                <div class="wallet-breakdown">
+                  <div class="wb-item">
+                    <div class="wval">₹50</div>
+                    <div class="wname">Signup bonus</div>
+                  </div>
+                  <div class="wb-item">
+                    <div class="wval">₹100</div>
+                    <div class="wname">Referral</div>
+                  </div>
+                  <div class="wb-item">
+                    <div class="wval">₹0</div>
+                    <div class="wname">Promo</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="refer-earn-card" style="margin-top: 0;">
+                <div class="gift-big">🎁</div>
+                <div class="info">
+                  <div class="nm">Invite a friend · earn ₹100</div>
+                  <div class="sub">Your code: <strong style="color: var(--saffron-dark); letter-spacing:.05em;">SAYAN100</strong> · Share to earn</div>
+                </div>
+                <div class="arrow">↗</div>
+              </div>
+
+              <div class="billing-section">
+                <h4>Transaction history</h4>
+                <div class="txn-list">
+                  <div class="txn-row">
+                    <div class="txn-icon">💳</div>
+                    <div class="txn-info">
+                      <div class="nm">Cosmic Pass · monthly</div>
+                      <div class="sub">15 May 2026 · UPI</div>
+                    </div>
+                    <div class="txn-amount">₹299</div>
+                  </div>
+                  <div class="txn-row">
+                    <div class="txn-icon">✦</div>
+                    <div class="txn-info">
+                      <div class="nm">Starter pack · 100 credits</div>
+                      <div class="sub">3 May 2026 · UPI</div>
+                    </div>
+                    <div class="txn-amount">₹49</div>
+                  </div>
+                </div>
+                <button class="btn-secondary" style="margin-top:14px; font-size:13px; padding: 11px;">Download all invoices →</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 14. PAYWALL ========== -->
+        <div class="screen" data-screen="paywall">
+          <div class="status-bar" style="color:#fff;"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="paywall">
+            <div class="close" data-next="home">×</div>
+            <div class="content">
+              <div class="pre-headline">✦ You've used today's free questions</div>
+              <h1>Pick a top-up, or <em>go unlimited.</em></h1>
+              <div class="sub">Credits never expire. Cosmic Pass is less than ₹10 a day for unlimited clarity.</div>
+
+              <div class="plan-card stagger" data-next="paymentMethod">
+                <div class="row">
+                  <div>
+                    <div class="nm">Starter pack</div>
+                    <div class="desc">100 credits · ~10 deep questions</div>
+                  </div>
+                  <div>
+                    <div class="pr">₹49</div>
+                    <div class="per" style="text-align:right;">First-time price</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="plan-card recommended" data-next="paymentMethod">
+                <div class="recommended-tag">Most popular</div>
+                <div class="row">
+                  <div>
+                    <div class="nm">Popular pack</div>
+                    <div class="desc">400 credits + 1 full life report</div>
+                  </div>
+                  <div>
+                    <div class="pr">₹149</div>
+                    <div class="per" style="text-align:right;">25% better value</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="plan-card" data-next="paymentMethod">
+                <div class="row">
+                  <div>
+                    <div class="nm">Power pack</div>
+                    <div class="desc">1,500 credits + 3 reports + PDF export</div>
+                  </div>
+                  <div>
+                    <div class="pr">₹499</div>
+                    <div class="per" style="text-align:right;">35% better value</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="pass-section">
+                <div class="pass-headline">✦ Cosmic Pass · go unlimited</div>
+                <div class="plan-card" style="border-color: var(--saffron-light); background: linear-gradient(135deg, rgba(232,120,12,.2), rgba(232,120,12,.08));" data-next="purchaseDone">
+                  <div class="row">
+                    <div>
+                      <div class="nm">Unlimited everything</div>
+                      <div class="desc">Unlimited chat · all reports · family pack (5 charts) · priority human-expert access</div>
+                    </div>
+                    <div>
+                      <div class="pr">₹299</div>
+                      <div class="per" style="text-align:right;">per month</div>
+                    </div>
+                  </div>
+                </div>
+                <div style="text-align:center; font-size:12px; color:rgba(255,255,255,.6); margin-top:12px;">
+                  Save 30% with annual at ₹2,499/year
+                </div>
+              </div>
+
+              <div class="terms-text" style="color:rgba(255,255,255,.45); margin-top:28px;">
+                🔒 Secure checkout via Razorpay · Cancel anytime · No hidden charges
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== PAYMENT METHOD ========== -->
+        <div class="screen" data-screen="paymentMethod">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="payment-screen">
+            <div class="payment-header">
+              <div class="back" data-next="paywall">←</div>
+              <h2>Checkout</h2>
+              <div class="secure-badge">🔒 Secure</div>
+            </div>
+
+            <div class="payment-summary">
+              <div class="label">Order summary</div>
+              <div class="item-row">
+                <div>
+                  <div class="item-name">Cosmic Pass · Monthly</div>
+                  <div class="item-desc">Unlimited AI chat · Family pack · Priority human-expert access</div>
+                </div>
+              </div>
+              <div style="margin-top: 12px;">
+                <div class="tax-row"><span>Subtotal</span><strong style="color: var(--ink);">₹253.39</strong></div>
+                <div class="tax-row"><span>GST (18%)</span><strong style="color: var(--ink);">₹45.61</strong></div>
+                <div id="couponSavingRow" class="coupon-saving-row" style="display:none;">
+                  <span>Coupon · WELCOME20 applied</span><strong>− ₹59.80</strong>
+                </div>
+                <div id="walletSavingRow" class="coupon-saving-row" style="display:none;">
+                  <span>From wallet</span><strong>− ₹100.00</strong>
+                </div>
+                <div class="total-row">
+                  <span class="lbl">Total payable</span>
+                  <span class="amt" id="payTotal">₹299</span>
+                </div>
+              </div>
+
+              <div class="referral-block" id="paymentReferral" style="margin-top: 16px;">
+                <div class="toggle-row">
+                  <div class="gift-icon">🎁</div>
+                  <div class="toggle-text">Apply a coupon or referral code</div>
+                  <div class="toggle-icon">▼</div>
+                </div>
+                <div class="input-row">
+                  <input type="text" placeholder="WELCOME20" id="paymentRefInput" maxlength="10" />
+                  <button class="apply-btn" id="paymentRefApply">Apply</button>
+                </div>
+                <div class="referral-applied" id="paymentRefApplied">
+                  <div class="check">✓</div>
+                  <div class="text-block">
+                    <div class="amount">WELCOME20 applied · 20% off</div>
+                    <div class="note">You'll save ₹59.80 on this purchase</div>
+                  </div>
+                </div>
+              </div>
+
+              <div id="useWalletRow" style="display:flex; align-items:center; gap:12px; margin-top: 12px; padding: 12px 14px; background: var(--parchment); border-radius: 10px; cursor: pointer;" onclick="toggleWallet()">
+                <div style="width: 28px; height: 28px; background: var(--midnight); color: #fff; border-radius: 8px; display: grid; place-items: center; font-size: 14px; flex-shrink: 0;">✦</div>
+                <div style="flex: 1;">
+                  <div style="font-size: 13px; font-weight: 700; color: var(--ink);">Use wallet credits</div>
+                  <div style="font-size: 11px; color: var(--slate-2); margin-top: 1px;">₹100 available · Save more on this purchase</div>
+                </div>
+                <div id="walletToggle" style="width: 36px; height: 22px; background: var(--hair); border-radius: 12px; position: relative; transition: background .2s;">
+                  <div id="walletToggleKnob" style="width: 18px; height: 18px; background: #fff; border-radius: 50%; position: absolute; top: 2px; left: 2px; transition: left .2s; box-shadow: 0 1px 3px rgba(0,0,0,.2);"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="method-list stagger">
+              <div class="method-section-head">Pay with</div>
+
+              <div class="method-card upi recommended" data-next="paymentCheckout">
+                <div class="method-icon">UPI</div>
+                <div class="text">
+                  <div class="nm">UPI <span class="tag-rec">Fastest</span></div>
+                  <div class="sub">Google Pay, PhonePe, Paytm, BHIM</div>
+                </div>
+                <div class="arrow">›</div>
+              </div>
+
+              <div class="method-card card" data-next="paymentCheckout">
+                <div class="method-icon">
+                  <svg width="20" height="20" viewBox="0 0 24 24" fill="none"><rect x="2" y="6" width="20" height="14" rx="2" stroke="white" stroke-width="2"/><path d="M2 10h20" stroke="white" stroke-width="2"/></svg>
+                </div>
+                <div class="text">
+                  <div class="nm">Credit or debit card</div>
+                  <div class="sub">Visa, Mastercard, RuPay, Amex</div>
+                </div>
+                <div class="arrow">›</div>
+              </div>
+
+              <div class="method-card wallet" data-next="paymentCheckout">
+                <div class="method-icon">💼</div>
+                <div class="text">
+                  <div class="nm">Wallets</div>
+                  <div class="sub">Paytm, Amazon Pay, Mobikwik</div>
+                </div>
+                <div class="arrow">›</div>
+              </div>
+
+              <div class="method-card netbank" data-next="paymentCheckout">
+                <div class="method-icon">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M3 21h18M5 21V11M19 21V11M9 21V11M15 21V11M2 11h20L12 3 2 11z" stroke="white" stroke-width="2"/></svg>
+                </div>
+                <div class="text">
+                  <div class="nm">Net banking</div>
+                  <div class="sub">All major Indian banks</div>
+                </div>
+                <div class="arrow">›</div>
+              </div>
+
+              <div style="margin-top: 20px; padding: 14px; background: var(--parchment); border-radius: 12px; font-size: 12px; color: var(--slate); text-align: center;">
+                🔒 Your payment is secured by 256-bit encryption. We never store card details.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== UPI CHECKOUT ========== -->
+        <div class="screen" data-screen="paymentCheckout">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="payment-screen">
+            <div class="payment-header">
+              <div class="back" data-next="paymentMethod">←</div>
+              <h2>Pay with UPI</h2>
+              <div class="secure-badge">🔒 Secure</div>
+            </div>
+            <div class="upi-checkout stagger">
+              <div class="upi-id-block">
+                <div class="label">Pay by UPI ID</div>
+                <input class="upi-id-input" value="sayandip@okhdfc" />
+                <div style="font-size:11px; color: var(--slate-2); margin-top: 8px;">Enter your UPI ID to receive payment request</div>
+              </div>
+
+              <div class="upi-apps-head">Or pay using a UPI app</div>
+              <div class="upi-apps-grid">
+                <div class="upi-app gpay selected" data-next="paymentProcessing">
+                  <div class="app-logo">G</div>
+                  <div class="nm">Google Pay</div>
+                </div>
+                <div class="upi-app phonepe" data-next="paymentProcessing">
+                  <div class="app-logo">P</div>
+                  <div class="nm">PhonePe</div>
+                </div>
+                <div class="upi-app paytm" data-next="paymentProcessing">
+                  <div class="app-logo">P</div>
+                  <div class="nm">Paytm</div>
+                </div>
+                <div class="upi-app bhim" data-next="paymentProcessing">
+                  <div class="app-logo">B</div>
+                  <div class="nm">BHIM</div>
+                </div>
+              </div>
+
+              <div style="font-size: 12px; color: var(--slate-2); text-align: center; margin-top: 16px;">
+                You'll be redirected to your UPI app to approve the payment
+              </div>
+            </div>
+            <div class="pay-cta-bar">
+              <div class="pay-amount">
+                <div class="pay-label">Total</div>
+                <div class="pay-num" id="payCheckoutAmount">₹299</div>
+              </div>
+              <button class="pay-btn" data-next="paymentProcessing" id="payCheckoutBtn">Pay ₹299 →</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== PROCESSING ========== -->
+        <div class="screen" data-screen="paymentProcessing">
+          <div class="status-bar" style="color:#fff;"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="processing-screen">
+            <div class="processing-spinner"></div>
+            <h2>Waiting for payment…</h2>
+            <p>Approve the ₹299 request in your Google Pay app to complete the purchase.</p>
+
+            <div class="processing-detail">
+              <div class="row"><span>Order</span><strong>Cosmic Pass · monthly</strong></div>
+              <div class="row"><span>Merchant</span><strong>GeoAsk · Astroverse Tech</strong></div>
+              <div class="row"><span>Amount</span><strong>₹299.00</strong></div>
+              <div class="row"><span>UPI ID</span><strong>sayandip@okhdfc</strong></div>
+            </div>
+
+            <div class="processing-instructions">✦ Don't close this screen</div>
+
+            <div style="position: absolute; bottom: 28px; left: 0; right: 0; text-align: center;">
+              <a href="#" data-next="paymentCheckout" style="color: rgba(255,255,255,.5); font-size: 13px; text-decoration: none; font-weight: 600;">Cancel and pick another method</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== PURCHASE DONE ========== -->
+        <div class="screen" data-screen="purchaseDone">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="confirmation" id="confirmation">
+            <div class="success-check">✓</div>
+            <h2>You're on <em>Cosmic Pass</em>.</h2>
+            <p>Unlimited AI chat unlocked. Family pack available. We'll notify you when human experts launch — you're on the priority list.</p>
+            <button class="btn-primary" data-next="chatEmpty">Back to chat ✦</button>
+            <button class="btn-ghost" data-next="home" style="margin-top:12px;">Go home</button>
+          </div>
+        </div>
+
+        <!-- ========== 16. DAY 14 UNLOCK ========== -->
+        <div class="screen" data-screen="day14">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="screen-content" style="padding:0;">
+            <div class="unlock-hero">
+              <div class="icon-big">💞</div>
+              <h1>Your compatibility report is <em>ready.</em></h1>
+              <p>You've been with us 14 days. Time to see how anyone fits in your world.</p>
+            </div>
+            <div style="padding: 0 24px;" class="stagger">
+              <div style="background:#fff; border-radius:16px; padding:20px; border:1px solid var(--hair); margin-bottom:14px; box-shadow: var(--shadow-sm);">
+                <div style="font-size:10px; color:var(--saffron-dark); text-transform:uppercase; letter-spacing:.1em; font-weight:800; margin-bottom:8px;">★ Free first match</div>
+                <h3 style="font-size:17px; margin:0 0 6px; color:var(--midnight); font-weight:700; letter-spacing:-.01em;">See your compatibility with anyone — free.</h3>
+                <p style="font-size:13px; color:var(--slate); margin:0 0 16px; line-height:1.55;">Add a partner, friend, parent, or potential match. We use your existing chart — just add their birth details.</p>
+                <button class="btn-primary" data-next="compatAdd">Try my first match ✦</button>
+              </div>
+              <div style="text-align:center; font-size:12px; color:var(--slate-2); margin-top:14px;">
+                You'll get an unlimited Cosmic Pass perk on Day 30 too.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ========== 17. COMPAT ADD ========== -->
+        <div class="screen" data-screen="compatAdd">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="screen-content stagger">
+            <div style="font-size:11px; color:var(--saffron); text-transform:uppercase; letter-spacing:.12em; font-weight:800; margin-bottom:6px;">★ Free first match</div>
+            <h2 class="onb-title">Add the <em>other person</em></h2>
+            <p class="onb-sub">Their birth date, time, and place. Don't have it? Use approximate — we'll show ranges.</p>
+            <div class="field-group">
+              <label class="field-label">Their name (or nickname)</label>
+              <input type="text" class="input" placeholder="e.g. Priya" value="Priya" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Relationship to you</label>
+              <div>
+                <span class="chip active">Partner</span>
+                <span class="chip">Friend</span>
+                <span class="chip">Family</span>
+                <span class="chip">Potential</span>
+              </div>
+            </div>
+            <div class="field-group">
+              <label class="field-label">Their birth date</label>
+              <input type="text" class="input" placeholder="DD / MM / YYYY" value="22 / 07 / 1994" />
+            </div>
+            <div class="field-group">
+              <label class="field-label">Time and place</label>
+              <input type="text" class="input" placeholder="Approximate is okay" value="6:15 PM · Mumbai" />
+            </div>
+            <button class="btn-primary" data-next="compatResult" style="margin-top:8px;">See our compatibility ✦</button>
+          </div>
+        </div>
+
+        <!-- ========== 18. COMPAT RESULT ========== -->
+        <div class="screen" data-screen="compatResult">
+          <div class="status-bar"><span>9:41</span><div class="status-icons">●●● 5G 100%</div></div>
+          <div class="screen-content stagger">
+            <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px;">
+              <span class="back" style="width:30px; height:30px; display:grid; place-items:center; background:var(--hair-2); border-radius:8px; font-size:12px; cursor:pointer;" data-next="home">←</span>
+              <div style="font-size:10px; color:var(--saffron); text-transform:uppercase; letter-spacing:.12em; font-weight:800;">✦ Compatibility</div>
+            </div>
+
+            <div class="compat-hero">
+              <h2>Sayandip + <em>Priya</em></h2>
+              <p style="margin-top: 6px;">Pisces Asc · Cancer Moon  +  Cancer Asc · Leo Moon</p>
+              <div class="score-ring">
+                <svg width="150" height="150" viewBox="0 0 150 150">
+                  <circle cx="75" cy="75" r="62" fill="none" stroke="#DDD6FE" stroke-width="11"/>
+                  <circle cx="75" cy="75" r="62" fill="none" stroke="#7C3AED" stroke-width="11"
+                          stroke-dasharray="390" stroke-dashoffset="390" id="scoreCircle"
+                          transform="rotate(-90 75 75)" stroke-linecap="round"/>
+                </svg>
+                <div class="score-num"><span id="scoreNumber">0</span><small>out of 100</small></div>
+              </div>
+              <div style="font-size:13px; color:var(--lavender-900); font-weight:800; margin-top:4px; letter-spacing:-.005em;">Strong match · with one friction area</div>
+            </div>
+
+            <div style="background:#fff; border-radius:16px; padding:18px; border:1px solid var(--hair); margin-bottom:14px; box-shadow: var(--shadow-sm);">
+              <div class="compat-row">
+                <div class="lbl">Emotional rhythm</div>
+                <div class="bar"><div class="bar-fill" style="width:88%;"></div></div>
+                <div class="val">88</div>
+              </div>
+              <div class="compat-row">
+                <div class="lbl">Communication</div>
+                <div class="bar"><div class="bar-fill" style="width:72%;"></div></div>
+                <div class="val">72</div>
+              </div>
+              <div class="compat-row">
+                <div class="lbl">Long-term values</div>
+                <div class="bar"><div class="bar-fill" style="width:54%; background: linear-gradient(90deg, #F59E0B, #B45309);"></div></div>
+                <div class="val">54</div>
+              </div>
+              <div class="compat-row">
+                <div class="lbl">Sensuality</div>
+                <div class="bar"><div class="bar-fill" style="width:81%;"></div></div>
+                <div class="val">81</div>
+              </div>
+            </div>
+
+            <div class="remedy-card" style="margin: 0 0 14px;">
+              <div class="label">✦ One conversation to have</div>
+              <h4>Talk about <em>money</em> before October.</h4>
+              <p>Your Venus and her Mars sit in your respective 2nd houses — financial values are where you'll feel the friction first. A single honest conversation before Venus retrograde in October will save you 6 months of misunderstanding.</p>
+              <div class="remedy-actions">
+                <button class="remedy-btn">Set reminder · October 1</button>
+              </div>
+            </div>
+
+            <button class="btn-primary" data-next="chatActive">Ask AI about this match ✦</button>
+            <button class="btn-ghost" data-next="paywall" style="display:block; width:100%; margin-top:10px;">Add more matches with Cosmic Pass →</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="screen-controls">
+      <button class="ctrl-btn" id="prevBtn">← Prev</button>
+      <span class="ctrl-counter" id="counter">1 / 18</span>
+      <button class="ctrl-btn primary" id="nextBtn">Next →</button>
+      <button class="ctrl-btn" id="restartBtn">↻ Restart</button>
+    </div>
+  </div>
+
+  <!-- RIGHT NOTES -->
+  <aside class="pm-notes">
+    <h3>PM Notes</h3>
+    <h2 id="noteTitle">Splash · Hero</h2>
+    <div id="noteBody">
+      <div class="pm-section">
+        <h4>Hi-fi additions on this screen</h4>
+        <ul>
+          <li>Animated GeoAsk wordmark + brand mark with celestial-system icon</li>
+          <li>Three concentric orbit rings with planets orbiting at different speeds (8s / 14s / 22s)</li>
+          <li>40 randomized starfield particles with subtle pulse</li>
+          <li>Sequenced stagger reveal: top bar → tagline → headline → body → social proof → CTA</li>
+          <li>Saffron glow pulse on the primary CTA</li>
+          <li>Tagline "Ancient wisdom. AI fast." from the brand book</li>
+          <li>Social proof: 4-user stack + 4.8★ rating · "Loved by 100k+ users"</li>
+        </ul>
+      </div>
+      <div class="pm-section">
+        <h4>Gen Z / AI-native signals</h4>
+        <ul>
+          <li>Instrument Serif italic accents inside primary headlines (mix of geometric + serif)</li>
+          <li>✦ glyph as recurring brand mark throughout the app</li>
+          <li>Glassmorphism on cards (backdrop blur)</li>
+          <li>Soft saffron glow on key interactive elements</li>
+        </ul>
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<div class="proto-footer">
+  <div class="brand-wordmark"><span class="geo">Geo</span><span class="ask">Ask</span> <span class="spark">✦</span></div>
+  <div style="margin-top:6px;">MVP UX Prototype v2 · Hi-Fi build · Phase 1–2 · Office of the CMO · May 2026</div>
+</div>
+
+<script>
+const SCREENS = [
+  'splash','birthDate','birthTime','birthPlace','generating','reveal','signup','otp',
+  'ftueWelcome','ftueNotifications','ftueUpdateTime',
+  'home','chatEmpty','chatActive','myChart',
+  'profile','familyPack','myMoments','billing',
+  'paywall','paymentMethod','paymentCheckout','paymentProcessing','purchaseDone',
+  'day14','compatAdd','compatResult'
+];
+
+const PM_NOTES = {
+  splash: {
+    title: 'Splash · Hero',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Animated wordmark + celestial brand mark</li><li>Orbiting planet system at 3 speeds</li><li>40-particle starfield with pulse</li><li>Sequenced stagger reveal of all elements</li><li>Saffron glow pulse on primary CTA</li><li>Brand tagline "Ancient wisdom. AI fast."</li><li>Social proof block: 4.8★ · 100k+ users</li></ul></div>
+      <div class="pm-section"><h4>Gen Z / AI-native signals</h4><ul><li>Instrument Serif italic accents inside headlines</li><li>✦ recurring brand glyph</li><li>Glassmorphism on cards</li><li>Soft glow on interactive elements</li></ul></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">CTA tap rate ≥ 70% of unique opens</div><div class="pm-metric">Drop-off &lt; 15%</div></div>`
+  },
+  birthDate: {
+    title: 'Step 1 · Birth Date',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Stagger entrance animation on stepper + form</li><li>Serif italic in title for warmth contrast</li><li>Focused input has saffron ring (4px glow)</li><li>Privacy hint with lock emoji</li></ul></div>
+      <div class="pm-section"><h4>Why this works for Gen Z</h4><p>The geometric-serif type pair signals "modern but considered" — vs. category default that leans either cosmic-kitsch or generic-app.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Step completion ≥ 90%</div></div>`
+  },
+  birthTime: {
+    title: 'Step 2 · Birth Time',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Time wheel cards with parchment fill and animated arrows on hover</li><li>"Not sure?" escape hatch — soft link, not block</li></ul></div>
+      <div class="pm-section"><h4>Operator note</h4><p>Highest-friction step. The "not sure" path stores low-confidence flag; ascendant-dependent insights downrank for those users.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Exact-time entry ≥ 65%</div><div class="pm-metric">Step completion ≥ 85%</div></div>`
+  },
+  birthPlace: {
+    title: 'Step 3 · Birth Place',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Confirmed result card with location pin + tabular-figure lat/long</li><li>Subtle box-shadow on result card</li></ul></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Step completion ≥ 95%</div></div>`
+  },
+  generating: {
+    title: 'Generating Chart',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>3 concentric loader rings at different speeds</li><li>Glowing saffron core (pulse animation)</li><li>Status text rotates every 700ms across 4 steps</li><li>Auto-advances to reveal on completion</li></ul></div>
+      <div class="pm-section"><h4>Operator note</h4><p>Real compute is ~300ms server-side. We deliberately pad the loader to feel like a ritual — this IS a brand moment.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">100% completion (short, no abandon)</div></div>`
+  },
+  reveal: {
+    title: 'Wow Moment · Chart Reveal',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Chart draws itself line-by-line (SVG stroke-dashoffset animation)</li><li>Planet labels fade in after chart is drawn</li><li>3 insight cards reveal with 300ms stagger</li><li>Glassmorphism on insight cards (backdrop blur)</li><li>CTA fades in last</li></ul></div>
+      <div class="pm-section"><h4>This is the single most important screen</h4><p>Every paid creative leads here. The 5-second animation sequence earns the "How did the app know that?" reaction.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Save Chart tap ≥ 75%</div><div class="pm-metric">Avg time on screen ≥ 12s</div></div>`
+  },
+  signup: {
+    title: 'Save Chart · Signup',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Stagger entrance on all form elements</li><li>Real Google + Apple brand SVG marks (not generic icons)</li><li>Frame as "Save your chart" — never "create account"</li></ul></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Signup completion ≥ 80%</div></div>`
+  },
+  otp: {
+    title: 'OTP Entry',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>OTP boxes scale-in with stagger delay as filled</li><li>Filled state uses parchment fill + saffron border</li></ul></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">OTP verification ≥ 92% in 60s</div></div>`
+  },
+  home: {
+    title: 'Home',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions (Gen Z magnets)</h4><ul><li><strong>Streak badge</strong> with floating flame emoji (3 day streak) — Duolingo-style retention</li><li><strong>Vibe Check</strong> mood selector — Gen Z native, drives personalisation</li><li>Daily Cosmic Update with rotating pattern (60s spin) + serif italic accent + date pill</li><li>Category-tagged starter prompts with color-coded tags</li><li>Stagger entrance on entire screen</li></ul></div>
+      <div class="pm-section"><h4>Why vibe check matters</h4><p>Mood selection feeds back into the AI's tone for the day's responses. Lifts daily open rate and engagement vs static personalisation.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">D1 chat open ≥ 60%</div><div class="pm-metric">Streak retention to Day 7 ≥ 35%</div><div class="pm-metric">Vibe check engagement ≥ 50%</div></div>`
+  },
+  chatEmpty: {
+    title: 'AI Chat · Empty State',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Floating brand mark (3s float animation) replaces generic ✦ emoji</li><li>Avatar in header has green online dot</li><li>Stagger entrance on all 5 starter prompts</li><li>5 category-tagged prompts (Career / Love / Life / Family / Money)</li><li>Glassmorphism on header (backdrop blur)</li></ul></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">First Q sent within 30s ≥ 70%</div></div>`
+  },
+  chatActive: {
+    title: 'Chat · Streaming AI Reply',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions (AI-native)</h4><ul><li><strong>Typing indicator</strong>: 3 saffron dots with sequential pulse (the universal "AI thinking" cue)</li><li><strong>Streaming text effect</strong>: AI response types out character-by-character with a blinking cursor at end</li><li><strong>Verdict-first bubble</strong>: short authoritative answer before the long explanation</li><li><strong>Remedy card</strong> with ✦ floating badge, serif italic in headline, action buttons</li><li><strong>Quick-action chips</strong> appear after AI finishes ("Tell me more" / "Compatibility with manager?" / "Save to my moments")</li></ul></div>
+      <div class="pm-section"><h4>Why streaming matters</h4><p>Streaming text is THE AI-native cue Gen Z reads as "this is real AI, not a script." Static bubbles feel canned.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Avg session = 6+ questions</div><div class="pm-metric">Remedy engagement ≥ 25%</div></div>`
+  },
+  myChart: {
+    title: 'My Chart',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Share button in header (top-right) — drives the shareable artifact</li><li>Stagger entrance on 8 placement cards</li><li>Glassmorphism on placement cards</li><li>Tabular figures for birth time/coordinates</li></ul></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Weekly visit rate ≥ 40%</div><div class="pm-metric">Share rate ≥ 8%</div></div>`
+  },
+  profile: {
+    title: 'Profile',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Cosmic Pass card with rotating ✦ glyph (20s spin)</li><li>Avatar with saffron glow ring</li><li>Glassmorphism on menu lists</li><li>Stagger entrance on entire view</li></ul></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Cosmic Pass tap ≥ 8%</div></div>`
+  },
+  paywall: {
+    title: 'Paywall',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Glassmorphism on all plan cards</li><li>Recommended tag floats above Popular pack with gradient + shadow</li><li>Cosmic Pass card uses saffron gradient highlight</li><li>Tabular figures for prices (clean number alignment)</li><li>Stagger entrance on plan cards</li></ul></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">First-paid conversion ≥ 8% in 14d</div><div class="pm-metric">Pass adoption ≥ 25% of paid users</div></div>`
+  },
+  purchaseDone: {
+    title: 'Purchase Confirmation',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li><strong>Confetti</strong> animation on screen entry (60 particles, randomised colors from brand palette)</li><li>Success check icon with scale-bounce entrance</li><li>Sequenced fade-up on headline → body → CTAs</li></ul></div>
+      <div class="pm-section"><h4>Why confetti matters</h4><p>Gen Z conditioned by Cash App, Duolingo, Robinhood etc. expect celebration moments at key milestones. Skip this and the moment falls flat.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Return-to-chat in 10s ≥ 90%</div></div>`
+  },
+  day14: {
+    title: 'Day 14 · Compatibility Unlock',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Pink hero gradient with radial saturation point</li><li>Floating heart emoji (2.4s float)</li><li>Serif italic in headline</li><li>Stagger entrance on body content</li></ul></div>
+      <div class="pm-section"><h4>Why this is the most important Phase-2 surface</h4><p>This screen converts existing astrology users into compatibility users — the second purchase occasion that needs zero acquisition spend.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">D14 push open ≥ 35%</div><div class="pm-metric">First match completion ≥ 60%</div></div>`
+  },
+  compatAdd: {
+    title: 'Add Compatibility',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Stagger entrance on full form</li><li>Relationship chips with active state</li><li>Serif italic accent in title</li></ul></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Step completion ≥ 78%</div></div>`
+  },
+  ftueWelcome: {
+    title: 'FTUE · Welcome',
+    body: `
+      <div class="pm-section"><h4>Purpose</h4><p>Celebrate the signup, set expectations for what GeoAsk does daily, prime the user for the next two FTUE steps.</p></div>
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Brand mark scale-bounces on entry</li><li>Headline, sub, and 3 perk cards stagger-reveal</li><li>Starfield background</li><li>Pulse-glow on primary CTA</li><li>Three benefit cards: Daily Cosmic Update, 5 free Qs/day, Day 14 unlock teaser</li></ul></div>
+      <div class="pm-section"><h4>Operator note</h4><p>Sets the value proposition explicitly before any monetisation surface appears. Lifts Day 1 engagement.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Continue tap ≥ 90%</div><div class="pm-metric">Time on screen ≥ 6s (proof of read)</div></div>`
+  },
+  ftueNotifications: {
+    title: 'FTUE · Notifications',
+    body: `
+      <div class="pm-section"><h4>Purpose</h4><p>Earn the notification permission with a live preview of what the daily update looks like — not the iOS-default scary modal.</p></div>
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Realistic floating notification mockup with brand icon</li><li>Explicit "What you'll get" block — frequency promise</li><li>"Maybe later" path is honoured — never blocked</li></ul></div>
+      <div class="pm-section"><h4>Why this matters</h4><p>Generic permission prompts get ~40% acceptance. A previewed permission flow gets 65-75%. This screen is worth its weight in retention.</p></div>
+      <div class="pm-section"><h4>Engineering note</h4><p>Show this BEFORE triggering iOS/Android system permission. Only fire system permission AFTER tap on "Allow notifications."</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Permission acceptance ≥ 65%</div></div>`
+  },
+  ftueUpdateTime: {
+    title: 'FTUE · Update Time',
+    body: `
+      <div class="pm-section"><h4>Purpose</h4><p>Lock in the daily cosmic update time. 4 pre-set slots (6 AM / 9 AM / 12 PM / 9 PM) cover 90% of users.</p></div>
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>2x2 grid with playful labels ("Early bird", "Morning coffee", "Lunch break", "Before bed")</li><li>Custom-time option for the long tail</li><li>Pulse on CTA</li></ul></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Time set ≥ 85%</div><div class="pm-metric">9 AM expected to be plurality (~45%)</div></div>`
+  },
+  familyPack: {
+    title: 'Family Pack',
+    body: `
+      <div class="pm-section"><h4>Purpose</h4><p>Shows existing family members and the path to add more. Increases switching cost — every chart added is a reason not to leave.</p></div>
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Family member cards with gradient avatars</li><li>Counter badge in header (2/5)</li><li>Saffron dashed border on Add Member CTA</li><li>Pink-tinted benefits card at bottom (subtle category cue for love/compatibility)</li></ul></div>
+      <div class="pm-section"><h4>Strategy alignment</h4><p>From brand book §5 — power user wedge. Family pack is exclusive to Cosmic Pass.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Family pack adoption (paid users) ≥ 30%</div><div class="pm-metric">Avg members added ≥ 2.4</div></div>`
+  },
+  myMoments: {
+    title: 'My Moments',
+    body: `
+      <div class="pm-section"><h4>Purpose</h4><p>Persistent memory of past readings. Differentiator vs ChatGPT-style chat that forgets. Drives return visits.</p></div>
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Horizontal scrolling filter chips (All, Career, Love, Life, Family)</li><li>Saved reading cards with category tags + relative date</li><li>2-line answer preview with saffron-coloured highlights</li><li>Tapping a card returns to the original chat thread</li></ul></div>
+      <div class="pm-section"><h4>Engineering note</h4><p>Backend stores chat threads with category tag inferred at send time. AI-generated summary cached for the moment card preview.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Moments visit rate ≥ 30% weekly</div><div class="pm-metric">"Save to moments" rate ≥ 18% of chats</div></div>`
+  },
+  billing: {
+    title: 'Billing & Credits',
+    body: `
+      <div class="pm-section"><h4>Purpose</h4><p>Subscription management, credit balance, transaction history, invoice export. The control surface for paid users.</p></div>
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Active subscription card with renewal date + payment method</li><li>Switch to annual save-30% nudge inside the active subscription</li><li>Big ∞ symbol for unlimited credits (Cosmic Pass users)</li><li>Transaction history with category icons + tabular figures</li><li>"Download all invoices" for GST claims (essential for SMB users)</li></ul></div>
+      <div class="pm-section"><h4>Why annual nudge here</h4><p>This is where the user is already thinking about value. The 30% save offer converts ~25% of monthly subs to annual when surfaced here.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Monthly→annual conversion ≥ 20%</div><div class="pm-metric">Cancellation rate ≤ 4% / month</div></div>`
+  },
+  paymentMethod: {
+    title: 'Payment Method',
+    body: `
+      <div class="pm-section"><h4>Purpose</h4><p>Razorpay-style method picker. UPI is the default highlighted method (~80% of Indian digital payments).</p></div>
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Order summary with line item + GST breakdown + clear total</li><li>4 payment methods with gradient icons (UPI / Cards / Wallets / Net Banking)</li><li>"Fastest" tag on UPI</li><li>Secure-256bit badge at bottom</li><li>"Secure" badge in header reinforces trust</li><li>Stagger entrance on methods</li></ul></div>
+      <div class="pm-section"><h4>Operator note</h4><p>GST is shown explicitly (Indian users expect this transparency). Inclusive pricing means user sees the same number they tap to pay.</p></div>
+      <div class="pm-section"><h4>Engineering note</h4><p>Razorpay handles the actual payment UI from here. This screen is GeoAsk-branded BEFORE handing off to Razorpay's flow.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Method selection within 8s ≥ 80%</div><div class="pm-metric">UPI selection share ≥ 70%</div></div>`
+  },
+  paymentCheckout: {
+    title: 'UPI Checkout',
+    body: `
+      <div class="pm-section"><h4>Purpose</h4><p>The actual UPI flow — either via UPI ID or by tapping a specific app.</p></div>
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Pre-filled UPI ID block (auto-detected from device)</li><li>4 UPI apps with brand-coloured logos (Google Pay, PhonePe, Paytm, BHIM)</li><li>Sticky pay bar at bottom with ₹299 prominently displayed</li><li>Selected state on default app (Google Pay)</li></ul></div>
+      <div class="pm-section"><h4>Engineering note</h4><p>UPI deep links: <code>upi://pay?pa={merchant}&am=299&cu=INR&tn={ref}</code>. On Android, opens directly. On iOS, fall back to UPI ID flow.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Payment completion ≥ 75% of starts</div></div>`
+  },
+  paymentProcessing: {
+    title: 'Payment Processing',
+    body: `
+      <div class="pm-section"><h4>Purpose</h4><p>Hold state while user approves payment in their UPI app. Critical: never appear stuck.</p></div>
+      <div class="pm-section"><h4>Hi-fi additions</h4><ul><li>Saffron spinner (1.2s rotation)</li><li>Order detail card with all key facts visible</li><li>"Don't close this screen" instruction</li><li>Escape hatch ("Cancel and pick another method") at the bottom — earned trust</li></ul></div>
+      <div class="pm-section"><h4>Auto-advance</h4><p>After 2.5s, auto-advances to purchase confirmation (simulates payment success). In production, real webhook from Razorpay drives the transition.</p></div>
+      <div class="pm-section"><h4>Edge cases</h4><ul><li>Payment timeout (>2 min): show timeout screen with retry</li><li>Payment declined: show specific error + alternative method</li><li>Network drop: retry with cached transaction ID</li></ul></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Successful payment within 30s ≥ 85%</div></div>`
+  },
+  compatResult: {
+    title: 'Compatibility Result',
+    body: `
+      <div class="pm-section"><h4>Hi-fi additions (the wow)</h4><ul><li><strong>Score ring animates</strong> from 0 → 75 on screen entry (1.5s ease-out)</li><li>Number counter ticks up synchronously with ring fill</li><li>Score bars animate scaleX from 0 (.3s stagger after entry)</li><li>Amber bar for friction dimension (Long-term values: 54) — visual cue, never red</li><li>Remedy card with floating ✦ badge + serif italic "money" emphasis</li><li>Stagger entrance on entire view</li></ul></div>
+      <div class="pm-section"><h4>Brand voice in action</h4><p>"Strong match · with one friction area" — honest, never doom. The 54 dimension is amber, not red. Remedy gives one action with a date.</p></div>
+      <div class="pm-section"><h4>Success metric</h4><div class="pm-metric">Share rate ≥ 18%</div><div class="pm-metric">"Ask AI" tap ≥ 45%</div></div>`
+  }
+};
+
+// ============ STARS ============
+function populateStars(id) {
+  const bg = document.getElementById(id);
+  if (!bg) return;
+  if (bg.children.length) return; // only once
+  for (let i = 0; i < 50; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const size = Math.random() * 2 + 0.5;
+    s.style.width = size + 'px';
+    s.style.height = size + 'px';
+    s.style.left = Math.random() * 100 + '%';
+    s.style.top = Math.random() * 80 + '%';
+    s.style.opacity = (Math.random() * 0.6 + 0.2).toString();
+    s.style.animationDelay = (Math.random() * 3) + 's';
+    bg.appendChild(s);
+  }
+}
+function generateStars() { populateStars('starsBg'); }
+generateStars();
+
+// ============ STREAMING AI ============
+const aiResponse = [
+  { type: 'verdict', text: 'Take the offer.' },
+  { type: 'body', text: ' Your 10th house ruler Jupiter is well-placed in Cancer right now, and Saturn\'s transit through your 1st favours bold, structured career moves through 2027.' },
+  { type: 'separator' },
+  { type: 'body', text: 'But — negotiate the start date. ' },
+  { type: 'emphasis', text: 'Wait until June 12. ' },
+  { type: 'body', text: 'Mercury is retrograde until then, and contracts signed during this window tend to need renegotiation later. Use the next 3 weeks to research neighbourhoods, talk to people in the new team, and emotionally prepare for the move.' }
+];
+
+function streamAIResponse() {
+  const area = document.getElementById('aiStreamArea');
+  if (!area) return;
+  area.innerHTML = '';
+
+  // Step 1: typing indicator
+  const typing = document.createElement('div');
+  typing.className = 'typing-indicator';
+  typing.innerHTML = '<div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div>';
+  area.appendChild(typing);
+
+  setTimeout(() => {
+    typing.remove();
+    const bubble = document.createElement('div');
+    bubble.className = 'bubble ai';
+    bubble.innerHTML = '';
+    area.appendChild(bubble);
+
+    // Stream characters
+    let html = '';
+    let charIndex = 0;
+    let segIndex = 0;
+    const allChars = aiResponse.map(s => s.text || '\n').join('');
+    let cursor = '<span class="typing-cursor"></span>';
+
+    function tick() {
+      if (segIndex >= aiResponse.length) {
+        // Done streaming — add remedy + quick actions
+        bubble.innerHTML = renderFullResponse();
+        addRemedyAndActions();
+        return;
+      }
+      const seg = aiResponse[segIndex];
+      if (seg.type === 'separator') {
+        html += '<br/><br/>';
+        segIndex++;
+        charIndex = 0;
+        bubble.innerHTML = html + cursor;
+        setTimeout(tick, 60);
+        return;
+      }
+      if (charIndex < seg.text.length) {
+        const c = seg.text[charIndex];
+        if (seg.type === 'verdict' && charIndex === 0) html += '<strong>';
+        if (seg.type === 'emphasis' && charIndex === 0) html += '<strong>';
+        html += c;
+        charIndex++;
+        if (seg.type === 'verdict' && charIndex === seg.text.length) html += '</strong>';
+        if (seg.type === 'emphasis' && charIndex === seg.text.length) html += '</strong>';
+        bubble.innerHTML = html + cursor;
+        setTimeout(tick, c === ' ' ? 10 : 18);
+      } else {
+        segIndex++;
+        charIndex = 0;
+        setTimeout(tick, 30);
+      }
+    }
+    tick();
+  }, 900);
+
+  function renderFullResponse() {
+    return '<strong>Take the offer.</strong> Your 10th house ruler Jupiter is well-placed in Cancer right now, and Saturn\'s transit through your 1st favours bold, structured career moves through 2027.<br/><br/>But — negotiate the start date. <strong>Wait until June 12.</strong> Mercury is retrograde until then, and contracts signed during this window tend to need renegotiation later. Use the next 3 weeks to research neighbourhoods, talk to people in the new team, and emotionally prepare for the move.';
+  }
+
+  function addRemedyAndActions() {
+    const remedy = document.createElement('div');
+    remedy.className = 'remedy-card';
+    remedy.style.animation = 'fadeUp .5s ease-out both';
+    remedy.innerHTML = `
+      <div class="label">Try this for 21 days</div>
+      <h4>A small daily ritual to clear the <em class="serif">move</em></h4>
+      <p>Light a ghee diya at sunset facing east. Set one intention about the new chapter each evening. Most powerful on Thursdays — Jupiter's day.</p>
+      <div class="remedy-actions">
+        <button class="remedy-btn">Add to my routine</button>
+        <button class="remedy-btn">Remind me June 12</button>
+      </div>`;
+    area.appendChild(remedy);
+
+    setTimeout(() => {
+      const qa = document.createElement('div');
+      qa.className = 'quick-actions';
+      qa.innerHTML = `
+        <button class="quick-action">Tell me more →</button>
+        <button class="quick-action">Compatibility with manager?</button>
+        <button class="quick-action">Save to my moments</button>`;
+      area.appendChild(qa);
+      const body = document.getElementById('chatBody');
+      if (body) body.scrollTop = body.scrollHeight;
+    }, 400);
+  }
+}
+
+// ============ CONFETTI ============
+function spawnConfetti() {
+  const container = document.getElementById('confirmation');
+  if (!container) return;
+  container.querySelectorAll('.confetti').forEach(c => c.remove());
+  const colors = ['#E8780C', '#FFB45A', '#2E1A5C', '#5B3FA5', '#166534', '#FCE7F3', '#9D174D', '#0B0F2A'];
+  for (let i = 0; i < 60; i++) {
+    const c = document.createElement('div');
+    c.className = 'confetti';
+    c.style.left = (Math.random() * 100) + '%';
+    c.style.background = colors[Math.floor(Math.random() * colors.length)];
+    c.style.animationDelay = (Math.random() * 0.6) + 's';
+    c.style.animationDuration = (2.2 + Math.random() * 1.4) + 's';
+    c.style.transform = `rotate(${Math.random() * 360}deg)`;
+    if (Math.random() > .5) c.style.borderRadius = '50%';
+    container.appendChild(c);
+  }
+}
+
+// ============ SCORE COUNTER ============
+function animateScore() {
+  const numEl = document.getElementById('scoreNumber');
+  const circle = document.getElementById('scoreCircle');
+  if (!numEl || !circle) return;
+  const target = 75;
+  const dur = 1400;
+  const start = performance.now();
+  // Circumference = 2 * pi * 62 ~= 390
+  const circ = 390;
+  const final = circ - (circ * target / 100);
+
+  function frame(now) {
+    const t = Math.min((now - start) / dur, 1);
+    const eased = 1 - Math.pow(1 - t, 3);
+    numEl.textContent = Math.round(target * eased);
+    circle.setAttribute('stroke-dashoffset', circ - (circ * target * eased / 100));
+    if (t < 1) requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+
+// ============ NAVIGATION ============
+let currentIdx = 0;
+const phoneScreen = document.getElementById('phoneScreen');
+const navItems = document.querySelectorAll('.nav-item');
+const counter = document.getElementById('counter');
+const noteTitle = document.getElementById('noteTitle');
+const noteBody = document.getElementById('noteBody');
+
+function showScreen(screenName) {
+  const idx = SCREENS.indexOf(screenName);
+  if (idx < 0) return;
+  currentIdx = idx;
+
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  const target = document.querySelector(`.screen[data-screen="${screenName}"]`);
+  if (target) {
+    target.classList.add('active');
+    target.scrollTop = 0;
+  }
+
+  const darkScreens = ['splash','generating','reveal','myChart','paywall'];
+  if (darkScreens.includes(screenName)) phoneScreen.classList.add('dark');
+  else phoneScreen.classList.remove('dark');
+
+  navItems.forEach(n => n.classList.remove('active'));
+  const activeNav = document.querySelector(`.nav-item[data-screen="${screenName}"]`);
+  if (activeNav) activeNav.classList.add('active');
+
+  counter.textContent = `${idx + 1} / ${SCREENS.length}`;
+
+  const note = PM_NOTES[screenName];
+  if (note) {
+    noteTitle.textContent = note.title;
+    noteBody.innerHTML = note.body;
+  }
+
+  // Per-screen activations
+  if (screenName === 'splash') generateStars();
+  if (screenName === 'generating') runGenerator();
+  if (screenName === 'chatActive') setTimeout(streamAIResponse, 400);
+  if (screenName === 'purchaseDone') setTimeout(spawnConfetti, 100);
+  if (screenName === 'paymentProcessing') scheduleProcessingAdvance();
+  if (screenName === 'ftueWelcome' || screenName === 'ftueNotifications' || screenName === 'ftueUpdateTime') {
+    const id = 'ftueStars' + (screenName === 'ftueWelcome' ? '' : screenName === 'ftueNotifications' ? '2' : '3');
+    setTimeout(() => populateStars(id), 50);
+  }
+  if (screenName === 'compatResult') setTimeout(animateScore, 400);
+  if (screenName === 'reveal') {
+    // Restart chart-draw animation by re-rendering SVG
+    const c = document.getElementById('revealChart');
+    if (c) {
+      const html = c.outerHTML;
+      c.outerHTML = html;
+    }
+  }
+}
+
+function runGenerator() {
+  const steps = [
+    ['Mapping your chart…','Reading positions of 9 planets across 12 houses'],
+    ['Aligning ascendant…','Computing your rising sign from Pune coordinates'],
+    ['Reading transits…','Where the cosmos is right now, vs your birth chart'],
+    ['Personalising guidance…','Almost ready']
+  ];
+  let s = 0;
+  const stepEl = document.getElementById('genStep');
+  const subEl = document.getElementById('genSub');
+  if (stepEl) stepEl.textContent = steps[0][0];
+  if (subEl) subEl.textContent = steps[0][1];
+  const tick = setInterval(() => {
+    s++;
+    if (s >= steps.length) {
+      clearInterval(tick);
+      setTimeout(() => {
+        if (document.querySelector('.screen[data-screen="generating"]').classList.contains('active')) showScreen('reveal');
+      }, 700);
+      return;
+    }
+    if (stepEl) stepEl.textContent = steps[s][0];
+    if (subEl) subEl.textContent = steps[s][1];
+  }, 800);
+}
+
+navItems.forEach(item => {
+  item.addEventListener('click', () => showScreen(item.dataset.screen));
+});
+
+document.querySelectorAll('[data-next]').forEach(el => {
+  el.addEventListener('click', (e) => {
+    e.preventDefault(); e.stopPropagation();
+    showScreen(el.dataset.next);
+  });
+});
+
+document.getElementById('nextBtn').addEventListener('click', () => {
+  if (currentIdx < SCREENS.length - 1) showScreen(SCREENS[currentIdx + 1]);
+});
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if (currentIdx > 0) showScreen(SCREENS[currentIdx - 1]);
+});
+document.getElementById('restartBtn').addEventListener('click', () => showScreen('splash'));
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' && currentIdx < SCREENS.length - 1) showScreen(SCREENS[currentIdx + 1]);
+  if (e.key === 'ArrowLeft' && currentIdx > 0) showScreen(SCREENS[currentIdx - 1]);
+});
+
+// Vibe check interaction
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.vibe-emoji')) {
+    document.querySelectorAll('.vibe-emoji').forEach(v => v.classList.remove('selected'));
+    e.target.closest('.vibe-emoji').classList.add('selected');
+  }
+});
+
+// Time slot selection (FTUE)
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.time-slot')) {
+    document.querySelectorAll('.time-slot').forEach(t => t.classList.remove('selected'));
+    e.target.closest('.time-slot').classList.add('selected');
+  }
+});
+
+// UPI app selection
+document.addEventListener('click', (e) => {
+  if (e.target.closest('.upi-app')) {
+    document.querySelectorAll('.upi-app').forEach(t => t.classList.remove('selected'));
+    e.target.closest('.upi-app').classList.add('selected');
+  }
+});
+
+// Referral block toggle + apply (signup screen)
+function wireReferral(blockId, inputId, applyId, appliedId, onApply) {
+  const block = document.getElementById(blockId);
+  const input = document.getElementById(inputId);
+  const apply = document.getElementById(applyId);
+  const applied = document.getElementById(appliedId);
+  if (!block) return;
+  block.querySelector('.toggle-row').addEventListener('click', (e) => {
+    if (applied.classList.contains('show')) return;
+    block.classList.toggle('expanded');
+    if (block.classList.contains('expanded')) setTimeout(() => input && input.focus(), 200);
+  });
+  apply.addEventListener('click', (e) => {
+    e.stopPropagation();
+    if (!input.value.trim()) {
+      input.value = blockId === 'signupReferral' ? 'PRIYA100' : 'WELCOME20';
+    }
+    block.querySelector('.input-row').style.display = 'none';
+    applied.classList.add('show');
+    if (onApply) onApply();
+  });
+  input && input.addEventListener('click', e => e.stopPropagation());
+}
+
+// Payment totals manager
+const BASE_TOTAL = 299;
+let couponApplied = false;
+let walletApplied = false;
+
+function recomputePaymentTotal() {
+  let total = BASE_TOTAL;
+  document.getElementById('couponSavingRow').style.display = couponApplied ? 'flex' : 'none';
+  document.getElementById('walletSavingRow').style.display = walletApplied ? 'flex' : 'none';
+  if (couponApplied) total -= 59.80;
+  if (walletApplied) total -= 100;
+  total = Math.max(0, total);
+  const formatted = '₹' + Math.round(total);
+  const payTotalEl = document.getElementById('payTotal');
+  if (payTotalEl) payTotalEl.textContent = formatted;
+  const payCheckoutAmount = document.getElementById('payCheckoutAmount');
+  if (payCheckoutAmount) payCheckoutAmount.textContent = formatted;
+  const payCheckoutBtn = document.getElementById('payCheckoutBtn');
+  if (payCheckoutBtn) payCheckoutBtn.textContent = 'Pay ' + formatted + ' →';
+}
+
+function toggleWallet() {
+  walletApplied = !walletApplied;
+  const toggle = document.getElementById('walletToggle');
+  const knob = document.getElementById('walletToggleKnob');
+  if (walletApplied) {
+    toggle.style.background = 'var(--saffron)';
+    knob.style.left = '16px';
+  } else {
+    toggle.style.background = 'var(--hair)';
+    knob.style.left = '2px';
+  }
+  recomputePaymentTotal();
+}
+
+wireReferral('signupReferral', 'signupRefInput', 'signupRefApply', 'signupRefApplied', null);
+wireReferral('paymentReferral', 'paymentRefInput', 'paymentRefApply', 'paymentRefApplied', () => {
+  couponApplied = true;
+  recomputePaymentTotal();
+});
+
+// Auto-advance payment processing
+let processingTimer;
+function scheduleProcessingAdvance() {
+  if (processingTimer) clearTimeout(processingTimer);
+  processingTimer = setTimeout(() => {
+    if (document.querySelector('.screen[data-screen="paymentProcessing"]').classList.contains('active')) {
+      showScreen('purchaseDone');
+    }
+  }, 2800);
+}
+
+// init
+showScreen('splash');
+</script>
+
+</body>
+</html>
