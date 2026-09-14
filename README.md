@@ -1,5 +1,15 @@
 # GeoAsk — AI-First Astrology Guidance App
 
+> ### What this repository is
+>
+> A product-definition package, not a shipped app: strategy memo, UX spec, brand
+> book, and a clickable single-file prototype you can open in a browser. There is
+> no backend and no astrology engine behind it — the prototype runs on scripted
+> content so the flow and the copy can be reviewed before anything is built.
+>
+> Open [`index.html`](index.html) directly; it needs no build step and no server.
+
+
 > **Ancient wisdom. AI fast.** A pivot-strategy + brand + interactive prototype for an AI-first astrology and life-guidance app built for India's Gen Z and AI-native audience.
 
 **🔗 [Live Prototype Demo](https://geoask-prototype.vercel.app)** &nbsp;·&nbsp; **🎨 [Brand Book](#brand-system)** &nbsp;·&nbsp; **📊 [Strategy Memo](#strategy)** &nbsp;·&nbsp; **🛠 [UX Handoff Spec](#ux-spec)**
