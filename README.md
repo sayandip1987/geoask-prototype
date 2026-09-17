@@ -20,9 +20,9 @@ CC BY 4.0; see [LICENSE](LICENSE).
 
 ## TL;DR
 
-GeoAsk was originally built as a horizontal marketplace of human experts: astrologers, relationship coaches, career counsellors. It ran into the two-sided-marketplace cold-start problem. It could not acquire enough quality expert supply at unit economics that worked against incumbents like AstroTalk (1.5M transacting users, ₹100 Cr profit FY24).
+GeoAsk was originally built as a horizontal marketplace of human experts: astrologers, relationship coaches, career counsellors. It ran into the two-sided-marketplace cold-start problem. It could not acquire enough quality expert supply at unit economics that worked against incumbents like AstroTalk (1.5M transacting users, ₹100 Cr profit FY24; third-party figures, **[source needed]**).
 
-This repository documents the pivot to an AI-first model, informed by Melooha (₹12 Cr ARR, ROAS 4, LTV ₹6,111 across 190 countries). It contains a category strategy, pricing model, brand system, and a clickable end-to-end MVP prototype covering 27 screens, from the chart reveal through paywall, payment flow, FTUE and the Day-14 compatibility unlock.
+This repository documents the pivot to an AI-first model, informed by Melooha (₹12 Cr ARR, ROAS 4, LTV ₹6,111 across 190 countries; third-party figures, **[source needed]**). It contains a category strategy, pricing model, brand system, and a clickable end-to-end MVP prototype covering 27 screens, from the chart reveal through paywall, payment flow, FTUE and the Day-14 compatibility unlock.
 
 ## The strategic problem
 
@@ -62,7 +62,7 @@ Open `index.html` in any modern browser. No build, no dependencies, no server ne
 
 27 screens in 9 groups:
 
-1. **Splash** (1 screen). Animated GeoAsk wordmark, orbiting planet system, social proof (4.8★ · 100k+ users)
+1. **Splash** (1 screen). Animated GeoAsk wordmark, orbiting planet system, social proof (4.8★ · 100k+ users, placeholder copy in the prototype: there is no backend and no user base behind those numbers)
 2. **Onboarding** (4 screens). Birth date, then time with an "I'm not sure" escape hatch, then place (geocoded), then animated chart generation
 3. **The wow moment** (1 screen). Birth chart draws line-by-line, 3 personalised insights fade in: your sign, this year, today's vibe
 4. **Signup + OTP** (2 screens). Phone-first, social fallback, referral code entry that gives ₹100 wallet credits
@@ -99,7 +99,9 @@ Open `index.html` in any modern browser. No build, no dependencies, no server ne
 | Typography | Geometric sans | Modern sans | Inter + Instrument Serif italic accent |
 | Brand line | "Talk to an astrologer" | "World's Most Accurate Astrology Engine" | "Ancient wisdom. AI fast." |
 
-### The four moats
+### Differentiation choices
+
+Four choices made so the app is recognisable at a glance in a category that mostly looks alike. They are recognisability bets rather than defensibility: any of them can be copied.
 
 1. **Parchment surface dominance.** 70%+ of in-app surfaces use warm cream. Neither competitor owns this colour territory.
 2. **Instrument Serif italic typography.** One italicised word per display headline, which no one else in the category uses.
@@ -192,8 +194,6 @@ Pre-launch design and strategy phase. Ready to enter Phase 1 build:
 ## Author
 
 Sayandip Bagchi · Product strategy, brand and UX
-
-Built end to end as a case study for an AI-first consumer product pivot in India, covering the strategic pivot, brand differentiation, pricing model, competitive financial triangulation, and a high-fidelity interactive prototype aimed at a Gen Z and AI-native audience.
 
 ## License
 
